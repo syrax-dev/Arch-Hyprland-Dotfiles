@@ -70,6 +70,7 @@ Package references are available in the Arch Linux listings for the [Waybar runt
 
 - The launcher starts the modern minimal layout on a fresh install. It restores a saved selection on later runs. Pass `--dynamic` to select the modern layout explicitly or `--default` to use the classic bar. From the classic bar, right-click the caffeine icon to switch back.
 - A full install already loads the gesture handler and appearance rules. When merging the Island into another Hyprland setup, load the [Island input module](hypr/modules/island-input.lua) through Hyprland for notch gestures. Review the [layer rules](hypr/modules/decorations.lua) for Island blur and the Rofi power menu, then merge the relevant rules into your configuration.
+- A fullscreen app hides the notch on its monitor. Move the pointer to the top-center edge to reveal it. An opened panel stays usable until it is closed. Maximized windows keep the notch visible.
 - The Island notification service claims `org.freedesktop.Notifications`. If you use the Island inbox, configure the session so it starts in place of another notification daemon such as SwayNC.
 - Review [`hypr/modules/`](hypr/modules/) for the window rules, hardware settings, and shortcuts that apply to your checkout.
 

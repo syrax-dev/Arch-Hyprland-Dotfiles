@@ -3,6 +3,7 @@
 from calendar import Calendar
 from datetime import date, datetime, timedelta
 import json
+import os
 from math import ceil, exp, floor, pi, sin
 from pathlib import Path
 from random import Random
@@ -45,6 +46,7 @@ NOTIFICATION_VOLUME = Path(GLib.get_user_state_dir()) / "waybar" / "notification
 HOME = Path.home()
 WALLPAPER_DIR = HOME / "Pictures/Wallpapers"
 CLOSED_WIDTH = 136
+FULLSCREEN_HOVER_HEIGHT = 4
 CLOSED_SIDE_PADDING = 6
 SCROLL_GLIDE_US = 55_000
 STATUS_BADGE_SIZE = 36
@@ -125,6 +127,92 @@ def run(*args, done=None, preserve_output=False):
         process.communicate_utf8_async(None, None, finished)
     else:
         process.wait_async(None, None)
+
+
+def fullscreen_monitor_origins(output):
+    """Return the logical origins of monitors showing a real fullscreen client."""
+    decoder = json.JSONDecoder()
+    monitors, end = decoder.raw_decode(output)
+    clients = json.loads(output[end:])
+    fullscreen = {
+        (client["monitor"], client["workspace"]["id"])
+        for client in clients
+        if client["mapped"] and not client["hidden"] and client["fullscreen"] & 2
+    }
+    return {
+        (monitor["x"], monitor["y"])
+        for monitor in monitors
+        if any((monitor["id"], monitor[key].get("id")) in fullscreen
+               for key in ("activeWorkspace", "specialWorkspace"))
+    }
+
+
+def watch_fullscreen(on_change):
+    """Sample compositor state on IPC events so workspace changes stay per monitor."""
+    cancellable = Gio.Cancellable()
+    signature = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+    if not signature:
+        return cancellable
+    path = Path(GLib.get_user_runtime_dir()) / "hypr" / signature / ".socket2.sock"
+    client = Gio.SocketClient()
+    pending = False
+    dirty = False
+    events = {"fullscreen", "workspace", "workspacev2", "focusedmon", "focusedmonv2",
+              "activespecial", "activespecialv2", "moveworkspace", "moveworkspacev2",
+              "openwindow", "closewindow", "movewindow", "movewindowv2",
+              "monitoradded", "monitoraddedv2", "monitorremoved", "monitorremovedv2", "configreloaded"}
+
+    def refresh():
+        nonlocal pending, dirty
+        if cancellable.is_cancelled():
+            return
+        if pending:
+            dirty = True
+            return
+        pending = True
+        dirty = False
+
+        def updated(output):
+            nonlocal pending
+            pending = False
+            if cancellable.is_cancelled():
+                return
+            if dirty:
+                refresh()
+                return
+            try:
+                origins = fullscreen_monitor_origins(output)
+            except (ValueError, KeyError, TypeError):
+                return
+            on_change(origins)
+
+        run("timeout", "2", "hyprctl", "-j", "--batch", "monitors ; clients", done=updated)
+
+    def read_event(stream, result):
+        try:
+            line, _ = stream.read_line_finish(result)
+        except GLib.Error:
+            return
+        if line is None or cancellable.is_cancelled():
+            return
+        if line.partition(b">>")[0].decode("ascii", "ignore") in events:
+            refresh()
+        stream.read_line_async(GLib.PRIORITY_DEFAULT, cancellable, read_event)
+
+    def connected(socket_client, result):
+        try:
+            connection = socket_client.connect_finish(result)
+        except GLib.Error:
+            refresh()
+            return
+        stream = Gio.DataInputStream.new(connection.get_input_stream())
+        # The connection owns the underlying socket for the lifetime of the subscription.
+        stream.connection = connection
+        stream.read_line_async(GLib.PRIORITY_DEFAULT, cancellable, read_event)
+        refresh()
+
+    client.connect_async(Gio.UnixSocketAddress.new(str(path)), cancellable, connected)
+    return cancellable
 
 
 def label(text, style=None):
@@ -604,6 +692,8 @@ class Island:
         self.switch_theme = switch_theme
         self.activate = activate
         self.monitor = monitor
+        self.fullscreen = False
+        self.fullscreen_hover = False
         self.column_index = CLOCK_COLUMN
         self.row_index = [0] * len(COLUMNS)
         self.vault = vault if vault is not None else FileVault()
@@ -626,6 +716,9 @@ class Island:
         GtkLayerShell.set_anchor(self.window, GtkLayerShell.Edge.BOTTOM, True)
         GtkLayerShell.set_exclusive_zone(self.window, -1)
         self.window.connect("key-press-event", self.on_key_press)
+        self.window.add_events(Gdk.EventMask.ENTER_NOTIFY_MASK | Gdk.EventMask.LEAVE_NOTIFY_MASK)
+        self.window.connect("enter-notify-event", self.fullscreen_pointer, True)
+        self.window.connect("leave-notify-event", self.fullscreen_pointer, False)
         self.drag = Gtk.GestureDrag.new(self.window)
         self.drag.set_button(Gdk.BUTTON_PRIMARY)
         self.drag.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
@@ -1068,10 +1161,44 @@ class Island:
         else:
             self.notch_gpu_box.hide()
 
+    def fullscreen_pointer(self, _window, event, inside):
+        if (self.fullscreen and event.mode == Gdk.CrossingMode.NORMAL
+                and event.detail != Gdk.NotifyType.INFERIOR):
+            self.fullscreen_hover = inside
+            self.update_fullscreen_visibility()
+        return False
+
+    def set_fullscreen(self, fullscreen):
+        if self.fullscreen == fullscreen:
+            return
+        self.fullscreen = fullscreen
+        self.fullscreen_hover = False
+        if fullscreen:
+            self.hide_notification_banner()
+            self.set_side_popup(None)
+            if self.revealer.get_reveal_child():
+                self.toggle(None)
+        self.set_top_media_waves(any(track.status == "Playing" for track in self.media_tracks))
+        self.update_fullscreen_visibility()
+
+    def update_fullscreen_visibility(self):
+        hidden = self.fullscreen and not (self.fullscreen_hover or self.revealer.get_reveal_child())
+        self.frame.set_opacity(0 if hidden else 1)
+        self.refresh_side_input()
+
     def update_input_region(self, notch, allocation):
         surface = self.window.get_window()
         if surface is not None:
-            x, y = notch.translate_coordinates(self.window, 0, 0)
+            if self.fullscreen and self.frame.get_opacity() == 0:
+                width = CLOSED_WIDTH + 2 * SHOULDER
+                left = (self.window.get_allocated_width() - width) // 2
+                region = cairo.Region(cairo.RectangleInt(left, 0, width, FULLSCREEN_HOVER_HEIGHT))
+                surface.input_shape_combine_region(region, 0, 0)
+                return
+            location = notch.translate_coordinates(self.window, 0, 0)
+            if location is None:
+                return
+            x, y = location
             bounds = cairo.RectangleInt(x, y, allocation.width, allocation.height)
             region = cairo.Region()
             if not self.notification_banner.get_visible():
@@ -1660,6 +1787,8 @@ class Island:
             self.float_gap.show()
             self.float_gap.set_reveal_child(True)
             self.revealer.set_reveal_child(True)
+            if self.fullscreen:
+                self.update_fullscreen_visibility()
             self.gesture_timer = GLib.timeout_add(65, self.read_gestures)
             self.refresh_panel()
         else:
@@ -1745,6 +1874,8 @@ class Island:
         self.dismiss_surface.hide()
         self.closing = False
         self.update_clock_view()
+        if self.fullscreen:
+            self.update_fullscreen_visibility()
 
     def update_notch_media_text(self, text, animate, instrumental):
         label = self.notch_track
@@ -2120,7 +2251,7 @@ class Island:
                 run(player, "--media-role=Notification", f"--volume={volume / 100}", chime)
             elif player := which("paplay"):
                 run(player, f"--volume={round(volume * 65536 / 100)}", chime)
-        if self.revealer.get_reveal_child() or self.closing or self.open_side_popup is not None:
+        if self.fullscreen or self.revealer.get_reveal_child() or self.closing or self.open_side_popup is not None:
             return
         if self.notification_banner_timer:
             GLib.source_remove(self.notification_banner_timer)
@@ -2939,6 +3070,7 @@ class Island:
             self.refresh_media()
 
     def set_top_media_waves(self, playing):
+        playing = playing and not self.fullscreen
         if playing == self.media_wave_window.get_visible():
             return
         if playing:
@@ -4311,8 +4443,18 @@ def main():
             if island is not selected and island.revealer.get_reveal_child():
                 island.toggle(None)
 
+    fullscreen_origins = set()
+
+    def sync_fullscreen(origins):
+        nonlocal fullscreen_origins
+        fullscreen_origins = origins
+        for monitor, island in islands.items():
+            geometry = monitor.get_geometry()
+            island.set_fullscreen((geometry.x, geometry.y) in origins)
+
     def add_monitor(_display, monitor):
         islands[monitor] = Island(monitor, switch_theme, activate, vault)
+        sync_fullscreen(fullscreen_origins)
 
     def remove_monitor(_display, monitor):
         islands.pop(monitor).window.destroy()
@@ -4359,6 +4501,7 @@ def main():
         Gio.FileMonitorFlags.WATCH_MOVES, None,
     )
     transparency_monitor.connect("changed", transparency_changed)
+    fullscreen_watch = watch_fullscreen(sync_fullscreen) if not standalone else None
 
     active_css_path = str(CONFIG / "colors" / "active.css")
 
@@ -4375,6 +4518,8 @@ def main():
     try:
         Gtk.main()
     finally:
+        if fullscreen_watch is not None:
+            fullscreen_watch.cancel()
         transparency_monitor.cancel()
         theme_monitor.cancel()
         if lyrics_receiver:
