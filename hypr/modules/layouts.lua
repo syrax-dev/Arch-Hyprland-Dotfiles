@@ -6,7 +6,6 @@ hl.config({
         smart_split = false,
         smart_resizing = true,
         force_split = 0,
-        special_scale_factor = 0.8,
     },
     master = {
         new_status = "master",
@@ -15,6 +14,5 @@ hl.config({
         smart_resizing = true,
         drop_at_cursor = true,
         mfact = 0.55,
-        special_scale_factor = 0.8,
     }
 })

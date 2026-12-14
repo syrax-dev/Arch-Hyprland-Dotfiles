@@ -2,7 +2,7 @@
 
 local autostart_commands = {
     -- Environment & DBus
-    "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP",
+    "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE GTK_THEME",
     "gnome-keyring-daemon --start --components=secrets",
     "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1",
 
@@ -11,22 +11,23 @@ local autostart_commands = {
     "wl-paste --type image --watch cliphist store",
 
     -- Wallpaper
-    "swww-daemon",
+    "sh -c 'command -v swww-daemon >/dev/null && exec swww-daemon; exec awww-daemon'",
 
     -- Tray & Bar
     "nm-applet",
     "blueman-applet",
-    "swaync",
-    "waybar",
+    os.getenv("HOME") .. "/.config/waybar/launch.sh",
 
     -- Idle
     "hypridle",
 
     -- RGB
-    "openrgb --startminimized --profile " .. os.getenv("HOME") .. "/.config/OpenRGB/Catppucin.orp",
+    "python3 " .. os.getenv("HOME") .. "/.config/waybar/desktop_themes.py --sync-openrgb",
 
     -- Cloud & Tools
     "dropbox",
+    "kdeconnectd",
+    "kdeconnect-indicator",
     "swayosd-server",
     "pkexec swayosd-libinput-backend",
 

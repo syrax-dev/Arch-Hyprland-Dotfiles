@@ -1,113 +1,58 @@
-# Core package list for the Hyprland setup.
-# AUR helpers (yay/paru) resolve official + AUR packages transparently.
-# For a full system reproduction, also install pkglist-full.txt (./install.sh --full)
+# Core Arch desktop packages used by the current Hyprland and Island setup.
+# The installer accepts one package per line.
 
-## Window manager & session
+# Hyprland session and desktop utilities
 hyprland
 hypridle
 hyprlock
-hyprpaper
 xdg-desktop-portal-hyprland
-egl-wayland
-sddm
-sddm-silent-theme
+xdg-user-dirs
+xdg-utils
+gnome-keyring
+polkit-gnome
+git
+rsync
 
-## Bar / launcher / notifications / OSD
+# Dynamic Island, Waybar, and desktop menus
 waybar
+python
+python-gobject
+python-cairo
+gtk3
+gtk-layer-shell
+libdbusmenu-gtk3
+libsoup3
+libnotify
 rofi
-rofi-emoji
-swaync
 swayosd
+iproute2
+ttf-jetbrains-mono-nerd
+noto-fonts-emoji
 
-## Terminal & editing
-kitty
-kate
-fastfetch
-
-## Screenshots / wallpaper
-grim
-slurp
-swappy
-swww
-imagemagick
-mpv
-mpvpaper
-
-## Clipboard
-cliphist
-wl-clipboard
-
-## Audio
+# Media, sound, and connectivity
+playerctl
 pipewire
 pipewire-pulse
 wireplumber
+libpulse
 pavucontrol
-playerctl
-
-## Network
 networkmanager
 network-manager-applet
-blueman
+bluez
 bluez-utils
+blueman
 
-## Authentication / keyring
-polkit-gnome
-polkit-kde-agent
-gnome-keyring
+# Clipboard, screenshots, and wallpaper
+cliphist
+wl-clipboard
+grim
+slurp
+awww
 
-## Theming (GTK / Qt / cursors / icons)
-gtk3
-gtk4
-qt5ct
-qt6ct
-qt5-wayland
-qt6-wayland
-kvantum
-jq
-bibata-cursor-theme-bin
-catppuccin-gtk-theme-mocha
-dracula-icons-git
-
-## Fonts
-ttf-jetbrains-mono-nerd
-ttf-firacode-nerd
-ttf-nerd-fonts-symbols
-ttf-nerd-fonts-symbols-mono
-otf-font-awesome
-ttf-roboto
-ttf-ubuntu-font-family
-ttf-ms-fonts
-noto-fonts
-noto-fonts-emoji
-noto-fonts-cjk
-cantarell-fonts
-adobe-source-code-pro-fonts
-apple-fonts
-terminus-font
-
-## Apps referenced by keybindings / autostart
-zen-browser-bin
-brave-bin
-firefox
-discord
-spotify
-spicetify-cli
+# Default terminal, file manager, and desktop appearance
+kitty
 thunar
-thunar-archive-plugin
 thunar-volman
 tumbler
-nwg-look
-openrgb
-cava
-gnome-calculator
-obsidian
-
-## System utilities used by the configs
-zsh
-git
-rsync
-eza
-htop
-nvtop
-brightnessctl
-cliphist
+bibata-cursor-theme-bin
+catppuccin-gtk-theme-mocha

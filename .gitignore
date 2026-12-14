@@ -34,3 +34,20 @@ spicetify/Themes/Sleek/
 gtk-4.0/assets
 gtk-4.0/gtk.css
 gtk-4.0/gtk-dark.css
+
+# Dynamic Island generated files and local app state
+__pycache__/
+*.py[cod]
+*.so
+*.log
+*.pid
+*.bak
+*.swp
+.env
+.env.*
+/waybar/colors/active.css
+/waybar/colors/theme.css
+/integrations/rofi/colors/active.rasi
+
+/spotify/
+/hypr/colors/hyprlock.conf

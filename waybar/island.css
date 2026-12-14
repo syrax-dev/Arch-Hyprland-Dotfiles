@@ -1,0 +1,1010 @@
+/* Use the same palette as Waybar. GTK derives the island's surface and state colors from it. */
+@import "./colors/active.css";
+
+@define-color island_surface @base;
+@define-color island_notch #000000;
+@define-color island_glass alpha(mix(@island_notch, @base, 0.65), 0.36);
+@define-color island_subtle_fill mix(@island_notch, @text, 0.045);
+@define-color island_subtle_border mix(@island_notch, @text, 0.085);
+@define-color island_card mix(@mantle, @base, 0.45);
+@define-color island_control mix(@base, @text, 0.06);
+@define-color island_track mix(@base, @text, 0.12);
+@define-color island_border mix(@base, @lavender, 0.22);
+@define-color island_outline mix(@base, @lavender, 0.38);
+@define-color island_border_active mix(@base, @mauve, 0.76);
+@define-color island_hover mix(@base, @mauve, 0.20);
+@define-color island_selected_shade mix(@base, @mauve, 0.30);
+@define-color island_selected mix(@base, @mauve, 0.48);
+@define-color island_selected_hover mix(@base, @mauve, 0.60);
+@define-color island_dim mix(@base, @sub, 0.67);
+@define-color island_pale_accent mix(@mauve, @lavender, 0.45);
+@define-color island_muted mix(@base, @red, 0.20);
+@define-color island_muted_border mix(@base, @red, 0.60);
+
+#island-window, #island-dismiss, #island-media-waves { background: transparent; }
+
+#island {
+  background-color: @island_surface;
+  color: @text;
+  border-radius: 0 0 24px 24px;
+  font-family: "Adwaita Sans", sans-serif;
+}
+
+#island.floating { border-radius: 24px; }
+
+#island-header {
+  background: transparent;
+  border: 0;
+  border-radius: 0 0 24px 24px;
+  color: @mauve;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 0 4px;
+  box-shadow: none;
+  transition: background-color 180ms ease;
+}
+
+#island-header:hover { color: @text; }
+#notch-status-badge {
+  background-color: @island_notch;
+  border: 0;
+  border-radius: 18px;
+  padding: 0;
+  box-shadow: none;
+}
+
+#notch-status-badge { color: @lavender; }
+
+#notch-status-popup {
+  background-color: @island_notch;
+  border-radius: 18px;
+  padding: 4px;
+}
+
+#notch-status-popup button {
+  background-color: @island_card;
+  color: @text;
+  border: 0;
+  border-radius: 11px;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  box-shadow: none;
+}
+
+#notch-status-popup button:hover { background-color: @island_selected; }
+
+#island-disc {
+  min-width: 22px;
+  min-height: 24px;
+  padding: 0;
+  color: @mauve;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+#island-disc .notch-track-title {
+  font-size: 12px;
+  font-weight: 700;
+  padding-right: 6px;
+}
+
+#island-disc:hover { color: @sub; background: @island_hover; }
+#island-disc:disabled { color: @island_dim; }
+
+#island-body { padding: 4px 14px 15px; }
+#island-body .detail { color: @text; padding: 3px 3px; }
+#island-body button {
+  background: @island_control;
+  color: @text;
+  border: 1px solid @island_border;
+  border-radius: 10px;
+  box-shadow: none;
+  padding: 4px 7px;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+#island-body button:checked { background: @island_selected; border-color: @mauve; }
+#island-body button:hover { background: @island_selected; }
+
+#island-body { padding: 4px 16px 16px; }
+#island-tabs button {
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: @text;
+  background-color: transparent;
+  border-color: transparent;
+  border-radius: 13px;
+}
+#island-body #island-tabs .system-icon { color: @text; }
+#island-tabs button:hover { background-color: @island_hover; }
+#island-section-divider {
+  min-height: 1px;
+  background-image: linear-gradient(to right, @island_border, @island_outline, @island_border);
+}
+
+#island-body .dashboard-card {
+  background-color: @island_card;
+  border: 1px solid @island_border;
+  border-radius: 15px;
+  padding: 12px;
+}
+#island-body .card-title {
+  color: @mauve;
+  font-weight: 700;
+}
+#island-body .settings-tiles button { padding: 7px 10px; }
+#island-body .setting-title { font-weight: 700; }
+#island-body scale highlight { background-color: @mauve; }
+#island-body .month-calendar .month-caption { color: @text; font-weight: 700; }
+#island-body .month-calendar .calendar-weekdays {
+  color: @sub;
+  font-size: 11px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid @island_border;
+}
+#island-body .month-calendar button.month-arrow,
+#island-body .month-calendar button.calendar-day {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 0;
+  min-width: 24px;
+  min-height: 24px;
+}
+#island-body .month-calendar button.month-arrow { color: @sub; }
+#island-body .month-calendar button.calendar-day {
+  min-width: 22px;
+  min-height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+#island-body .month-calendar button.outside-month { color: @island_dim; }
+#island-body .month-calendar button.month-arrow:hover,
+#island-body .month-calendar button.calendar-day:hover { background: @island_hover; }
+#island-body .month-calendar button.selected {
+  background: @mauve;
+  color: @crust;
+  font-weight: 700;
+}
+#island-body button.muted {
+  color: @red;
+  border-color: @island_muted_border;
+  background-color: @island_muted;
+}
+#island-clock { font-size: 18px; }
+
+#island-title-divider,
+#island-disc-divider {
+  background-color: @island_outline;
+  border: 0;
+}
+
+#wallpaper-library .card-title { font-size: 15px; font-weight: 700; }
+#wallpaper-library .carousel-caption { color: @sub; font-size: 12px; }
+#island-body #wallpaper-library button.carousel-tile {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+
+#system-status .system-value {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#system-status .system-label {
+  font-size: 13px;
+}
+
+#system-status progressbar trough,
+#system-status progressbar progress {
+  min-height: 6px;
+  border-radius: 4px;
+}
+
+#system-status progressbar trough {
+  min-width: 75px;
+  background-color: @island_track;
+  border: 1px solid @island_border;
+}
+
+#system-status progressbar progress {
+  background-color: @mauve;
+  border: 0;
+}
+
+#island-body .system-icon {
+  color: @sub;
+}
+
+#island-body .audio-level scale {
+  padding: 8px 2px;
+}
+
+#island-body .audio-level scale trough {
+  min-height: 6px;
+  border: 1px solid @island_border;
+  border-radius: 5px;
+  background-color: @island_track;
+}
+
+#island-body .audio-level scale highlight {
+  min-height: 6px;
+  border: 0;
+  border-radius: 5px;
+  background-color: @mauve;
+}
+
+#island-body .audio-level scale slider {
+  min-width: 14px;
+  min-height: 14px;
+  margin: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: @text;
+  box-shadow: none;
+}
+
+#island-body .audio-percentage {
+  font-size: 13px;
+}
+
+#island-body button.audio-level-mute {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+}
+
+#island-body button.audio-level-mute:hover {
+  background: @island_hover;
+}
+
+#island-control .dashboard-card {
+  background-image: linear-gradient(145deg, @island_card, @mantle 78%);
+}
+
+#island-control .dashboard-card {
+  border: 1px solid @island_border;
+  border-radius: 17px;
+  padding: 14px;
+}
+
+#island-control .card-title {
+  color: @text;
+  font-size: 16px;
+}
+
+#island-control .system-icon { color: @text; }
+
+#island-control .month-calendar .month-caption {
+  color: @text;
+  font-size: 15px;
+}
+
+#island-control .month-calendar button.calendar-day {
+  min-width: 24px;
+  min-height: 24px;
+  font-size: 13px;
+}
+
+#island-control .month-calendar button.selected {
+  background-color: @mauve;
+  color: @crust;
+}
+
+#island-control .settings-tiles button {
+  background-color: @island_control;
+  border-color: @island_border;
+  border-radius: 12px;
+  padding: 7px 11px;
+}
+
+#island-control .settings-tiles button:hover {
+  background-image: linear-gradient(150deg, @island_selected, @island_hover);
+  border-color: @island_outline;
+}
+
+#island-control .settings-tiles .detail { color: @sub; }
+
+#island-control #system-status progressbar trough,
+#island-control #system-status progressbar progress {
+  min-height: 9px;
+  border-radius: 7px;
+}
+
+#island-control #system-status progressbar trough,
+#island-control .audio-level scale trough {
+  background-color: @island_track;
+  border-color: @island_border;
+}
+
+#island-control #system-status progressbar progress,
+#island-control .audio-level scale highlight {
+  background-image: linear-gradient(to right, @mauve, @lavender);
+}
+
+#island-control .audio-level scale slider {
+  min-width: 12px;
+  min-height: 12px;
+  margin: -6px;
+  border: 2px solid @mauve;
+  background-color: @island_selected_shade;
+}
+
+#island-control .setting-icon { padding: 6px; }
+
+#island-control .settings-tiles button.setting-enabled .detail {
+  color: mix(@text, white, 0.60);
+}
+
+#audio-presets .preset-heading { color: @text; font-weight: 700; }
+#audio-presets separator { background-color: @island_border; min-height: 1px; }
+#island-body #audio-presets button.preset-tile,
+#island-body .control-center .control-radio,
+#island-body .control-center .control-audio-card,
+#island-body .control-center .control-drawer,
+#island-body .control-center button.control-quick-action,
+#island-body .control-center button.control-header-action {
+  background: @island_subtle_fill;
+  border: 1px solid @island_subtle_border;
+}
+
+#island-body #audio-presets button.preset-tile {
+  border-radius: 10px;
+  padding: 5px 7px;
+  font-size: 12px;
+}
+#island-body #audio-presets button.preset-tile:hover { background-color: @island_hover; border-color: @island_border_active; }
+#island-body #audio-presets button.preset-tile.active-preset {
+  background: @island_selected;
+  border-color: transparent;
+  color: @text;
+}
+#island-body #audio-presets button.preset-tile.active-preset:hover {
+  background: @island_selected_hover;
+  border-color: transparent;
+}
+#audio-presets scrollbar.horizontal { margin-top: 4px; }
+#audio-presets scrollbar.horizontal trough,
+#audio-presets scrollbar.horizontal slider {
+  min-height: 5px;
+  border: 0;
+  border-radius: 4px;
+}
+#audio-presets scrollbar.horizontal trough { background-color: @island_track; }
+#audio-presets scrollbar.horizontal slider { background-color: @island_border_active; min-width: 24px; }
+
+#island-notifications scrollbar.vertical,
+#island-notifications scrollbar.vertical trough {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+#island-notifications scrollbar.vertical slider {
+  background: alpha(@text, 0.38);
+  background-clip: padding-box;
+  min-width: 5px;
+  border: 0 solid transparent;
+  border-width: 0 4px;
+  border-radius: 6px;
+  transition: background-color 160ms ease-out;
+}
+
+#island-notifications scrollbar.vertical:hover slider {
+  background-color: alpha(@text, 0.56);
+}
+
+#island-notifications scrollbar.vertical slider:active {
+  background-color: alpha(@text, 0.72);
+}
+
+#island-notifications .notification-entry {
+  background-color: @island_subtle_fill;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 9px 6px;
+}
+
+#island-notifications .notification-icon {
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 9px;
+  background-color: @island_selected_shade;
+  color: @text;
+}
+
+#island-notifications .notification-title {
+  color: @text;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+#island-notifications .notification-meta { color: @sub; font-size: 12px; }
+#island-notifications .notification-body { color: @text; font-size: 13px; }
+
+#island-body box.auxiliary-toolbar button,
+#island-body box.auxiliary-toolbar button:hover,
+#island-body box.auxiliary-toolbar button:active,
+#island-body #island-notifications button.notification-summary {
+  background: transparent;
+  border: 0;
+}
+
+#island-body #island-notifications button.notification-summary {
+  padding: 0;
+}
+
+#island-body #island-notifications button.notification-dismiss { background: transparent; border-color: transparent; padding: 4px; }
+#island-body #island-notifications button.notification-dismiss:hover { background: @island_hover; }
+
+#island-media .card-title {
+  color: @text;
+  font-size: 16px;
+}
+
+#island-media .media-card {
+  background-image: linear-gradient(145deg, @island_card, @mantle 80%);
+  border: 1px solid @island_border;
+  border-radius: 15px;
+  padding: 12px;
+}
+
+#island-media .media-cover {
+  background-color: @island_hover;
+  border-radius: 10px;
+  color: @lavender;
+}
+
+#island-media .media-title { color: @text; font-size: 18px; font-weight: 700; }
+#island-media .media-secondary { color: @sub; font-size: 12px; }
+#island-media .media-history-title { color: @text; font-weight: 700; }
+
+#island-media button.media-control {
+  min-width: 28px;
+  min-height: 26px;
+  background-color: @island_control;
+  border-color: @island_border;
+}
+#island-media button.media-active,
+#island-media button.media-control:hover { background-color: @island_selected; border-color: @island_border_active; }
+#island-media button.media-mode .system-icon { color: @text; }
+#island-media button.media-mode.media-active .system-icon { color: @lavender; }
+#island-media button.media-mode .media-mode-dot { border-radius: 50%; }
+#island-media button.media-mode.media-active .media-mode-dot { background-color: @lavender; }
+
+#island-media button.media-skip {
+  min-height: 34px;
+  border-radius: 50%;
+  background: transparent;
+  border-color: transparent;
+}
+#island-media button.media-skip:hover { background: @island_hover; }
+#island-media button.media-play {
+  min-width: 40px;
+  min-height: 46px;
+  color: @crust;
+  border: 0;
+  border-radius: 50%;
+  background-image: linear-gradient(145deg, @island_pale_accent, @lavender);
+}
+#island-media .media-seek { padding: 3px 2px; }
+#island-media .media-seek trough {
+  min-height: 6px;
+  background: @island_track;
+  border: 0;
+  border-radius: 5px;
+}
+#island-media .media-seek highlight {
+  min-height: 6px;
+  background-image: linear-gradient(to right, @mauve, @lavender);
+  border: 0;
+  border-radius: 5px;
+}
+#island-media .media-seek slider {
+  min-width: 13px;
+  min-height: 13px;
+  margin: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: @lavender;
+  box-shadow: none;
+}
+
+#island-media .media-track {
+  padding: 5px 9px;
+  border-bottom: 1px solid @island_border;
+  border-radius: 7px;
+}
+#island-media .media-track.current-track {
+  background-color: @island_hover;
+  border-color: @island_outline;
+}
+
+
+/* Shared accent for highlighted controls. */
+#island-tabs button:checked,
+#island-control .settings-tiles button.setting-enabled,
+#island-control .month-calendar button.today {
+  color: mix(@text, white, 0.80);
+  border-color: @island_pale_accent;
+  background-image: linear-gradient(120deg, mix(@base, @mauve, 0.93), mix(@base, @mauve, 0.32));
+}
+
+#island-tabs button:checked:hover,
+#island-control .settings-tiles button.setting-enabled:hover,
+#island-control .month-calendar button.today:hover {
+  border-color: @lavender;
+  background-image: linear-gradient(120deg, @mauve, mix(@base, @mauve, 0.42));
+}
+
+#island-body button.theme-tile {
+  padding: 8px 5px;
+}
+
+#island-body button.theme-tile.theme-active {
+  background-image: linear-gradient(150deg, @island_selected, @island_hover);
+  border-color: @mauve;
+}
+
+/* The primary views use one dark surface and reserve the accent for state. */
+#island { background-color: @island_notch; }
+#island-body .minimal-page { padding: 8px 12px 10px; }
+#island-body .island-large-clock {
+  color: @text;
+  font-size: 40px;
+  font-weight: 700;
+}
+#island-body .island-muted { color: @sub; font-size: 12px; }
+#island-body .minimal-page button {
+  background-image: none;
+  background-color: @island_control;
+  border-color: transparent;
+}
+#island-body .minimal-page button:hover { background-color: @island_track; }
+#island-body .minimal-page .setting-enabled,
+#island-body .minimal-page .active-preset {
+  background-color: @island_hover;
+  border-color: @island_border_active;
+}
+#island-body .minimal-page .audio-level scale highlight,
+#island-body .minimal-page scale.media-seek highlight {
+  background-image: none;
+  background-color: @mauve;
+}
+#island-body .minimal-page .media-title { font-size: 15px; }
+#island-body .minimal-page .media-cover { background-color: @island_control; }
+#island-body .minimal-page .media-skip,
+#island-body .minimal-page .media-play { border-radius: 20px; min-height: 34px; min-width: 34px; }
+#island-body .minimal-page .media-play { color: @text; }
+#island-body .minimal-page .today { color: @mauve; }
+
+#island-clock.expanded-clock { color: @mauve; font-size: 31px; }
+#island-body .clock-page { padding: 1px 10px 14px; }
+#island-body .clock-page button.date-strip {
+  background: transparent;
+  border-color: transparent;
+  padding: 2px 7px;
+}
+#island-body .clock-page button.date-strip:hover {
+  background: @island_control;
+}
+.date-strip label { font-size: 10px; }
+.date-strip .date-number { font-size: 13px; }
+.date-strip .date-near { color: @sub; }
+.date-strip .date-outer { color: @island_dim; }
+.date-strip .date-today { color: @mauve; font-weight: 700; }
+.date-strip .date-today .date-number { font-size: 18px; }
+
+#island-body.compact-clock { padding-top: 8px; padding-bottom: 17px; }
+#island-body.compact-clock .clock-page { padding-bottom: 0; }
+
+#island-body .timer-readout { font-size: 17px; font-weight: 700; color: @text; }
+#island-body .minimal-page button.timer-action {
+  min-height: 20px;
+  padding: 2px 7px;
+}
+#island-body .minimal-page button.timer-start {
+  background-color: @mauve;
+  color: @crust;
+  font-weight: 700;
+}
+
+#island-body.centered-page { padding-top: 20px; padding-bottom: 20px; }
+#island-body.centered-page .minimal-page { padding-top: 8px; padding-bottom: 8px; }
+
+#island-body.centered-page #island-media {
+  padding: 0;
+}
+#island-body #island-media .media-title { color: @text; font-size: 14px; }
+#island-body #island-media .media-secondary { color: @sub; font-size: 11px; }
+#island-body #island-media button.media-control {
+  min-width: 34px;
+  min-height: 24px;
+  padding: 1px 4px;
+  border: 0;
+  background: transparent;
+  color: @text;
+}
+#island-body #island-media button.media-control:hover,
+#island-body #island-media button.media-control:focus { background: @island_control; }
+#island-body #island-media button.media-control:disabled { color: @island_dim; }
+#island-body #island-media .media-seek { padding: 2px 0; }
+#island-body #island-media .media-seek trough,
+#island-body #island-media .media-seek highlight {
+  min-height: 6px;
+}
+#island-body #island-media .media-seek slider {
+  min-width: 5px;
+  min-height: 5px;
+  margin: -1px;
+  background: transparent;
+}
+
+#island-body.centered-page.compact-media { padding: 17px 18px; }
+
+
+#island-body .control-center { padding: 0; }
+#island-body .control-center .control-radio,
+#island-body .control-center .control-audio-card,
+#island-body .control-center .control-drawer {
+  border-radius: 15px;
+  padding: 9px 10px;
+}
+#island-body .control-center .control-radio.setting-enabled {
+  border-color: transparent;
+}
+#island-body .control-caption { color: @text; font-size: 12px; font-weight: 700; }
+#island-body .control-hint { color: @sub; font-size: 10px; }
+#island-body .control-center .setting-enabled .setting-icon { color: @mauve; }
+#island-body .control-center button.control-radio-details,
+#island-body .control-center button.audio-level-mute {
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+}
+#island-body .control-center button.control-radio-details:hover { background: transparent; }
+#island-body .control-center button.audio-level-mute:hover { background: @island_control; }
+#island-body .control-center switch {
+  min-width: 33px;
+  min-height: 17px;
+  border: 0;
+  border-radius: 12px;
+  background: @island_track;
+}
+#island-body .control-center switch:checked { background: @mauve; }
+#island-body .control-center switch slider {
+  min-width: 13px;
+  min-height: 13px;
+  margin: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: @text;
+}
+#island-body .control-center button.control-quick-action {
+  padding: 0;
+  border-radius: 50%;
+}
+#island-body .control-center button.control-quick-action:hover {
+  background: alpha(@island_hover, 0.73);
+}
+#island-body .control-center button.control-quick-action.setting-enabled {
+  background: @island_hover;
+}
+#island-body .control-center button.control-quick-action.recording-active {
+  color: @red;
+  background: @island_muted;
+  border-color: @island_muted_border;
+}
+.recording-readout { color: @red; font-size: 12px; }
+#island-body .control-center .audio-level scale trough,
+#island-body .control-center .audio-level scale highlight {
+  min-height: 10px;
+  border-radius: 999px;
+}
+#island-body .control-center .audio-level scale trough {
+  border-color: transparent;
+  background-color: alpha(@text, 0.12);
+}
+#island-body .control-center .audio-level scale highlight {
+  background-color: @mauve;
+}
+#island-body .control-center .audio-level scale slider {
+  min-width: 14px;
+  min-height: 14px;
+  margin: -1px;
+  border: 0;
+  background: transparent;
+}
+#island-body .control-center .audio-level scale:hover slider,
+#island-body .control-center .audio-level scale:focus slider { background: @text; }
+#island-body .control-center .connection-entry {
+  padding: 6px 7px;
+  border-radius: 7px;
+  background: @island_control;
+}
+
+#island.control-layout { background: transparent; }
+#island.control-layout #island-body.centered-page { padding: 0; }
+#island.control-layout #island-body .control-center { padding: 0; }
+#island-body .control-core {
+  background: #000;
+  border-radius: 24px;
+  padding: 12px;
+}
+
+#island-body .control-core.control-overview {
+  padding: 24px 18px;
+}
+
+#island-body .control-center button.audio-device-toggle {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 2px;
+  border-radius: 8px;
+  background: transparent;
+  border: 0;
+}
+#island-body .control-center button.audio-device-toggle:hover,
+#island-body .control-center button.audio-device-toggle:checked {
+  background: @island_control;
+  color: @lavender;
+}
+#island-body .control-center button.audio-device-option {
+  padding: 5px 7px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+#island-body .control-time { color: @text; font-size: 18px; font-weight: 700; }
+
+#island-body .control-date { color: @sub; font-size: 12px; }
+
+#island-body .control-center button.control-header-action {
+  border-radius: 50%;
+  padding: 0;
+}
+
+#island-body .control-center button.control-header-action:hover {
+  background: alpha(@island_hover, 0.73);
+}
+
+.control-drawer {
+  background: @island_card;
+  border: 1px solid @island_border;
+  border-radius: 15px;
+  padding: 9px 10px;
+  color: @text;
+}
+.control-drawer .control-caption { color: @text; font-size: 12px; font-weight: 700; }
+.control-drawer .control-hint { color: @sub; font-size: 10px; }
+.control-drawer .connection-entry,
+.control-drawer button {
+  padding: 6px 7px;
+  border-radius: 7px;
+  background: @island_control;
+  color: @text;
+  border: 0;
+}
+.control-drawer button:hover { background: @island_hover; }
+
+.control-drawer.connection-panel { background: alpha(@mantle, 0.94); }
+.connection-panel .connection-entry { background: transparent; padding: 6px 2px; }
+.connection-panel .connection-name { color: @text; font-size: 11px; font-weight: 600; }
+.connection-panel .connection-entry .system-icon { color: @sub; }
+.connection-panel .connection-active .system-icon { color: @mauve; }
+.connection-panel .connection-check { color: @green; }
+.connection-panel button { padding: 1px 3px; background: transparent; }
+
+.connection-panel button.connection-action {
+  border-radius: 8px;
+  padding: 0 3px;
+}
+.connection-panel button.connection-action:hover,
+.connection-panel button.connection-action:focus { background: @island_hover; }
+
+#island-body .control-center button.preset-navigation {
+  padding: 8px 8px;
+  background: @island_card;
+  border: 1px solid @island_border;
+  border-radius: 11px;
+}
+#island-body .control-center button.preset-navigation .system-icon { color: @text; }
+#island-body .control-center button.preset-navigation:hover { background: @island_hover; }
+#island-body .control-center #audio-presets button.preset-tile {
+  min-height: 31px;
+  padding: 4px 10px;
+}
+
+#system-stats .preset-heading { color: @text; font-weight: 700; }
+#island-body .control-center .stat-card {
+  background: @island_subtle_fill;
+  border: 1px solid @island_subtle_border;
+  border-radius: 15px;
+  padding: 9px 11px;
+}
+#island-body .control-center .stat-icon { color: @mauve; }
+#island-body .control-center .stat-value {
+  color: @text;
+  font-size: 18px;
+  font-weight: 700;
+}
+#island-body .control-center .stat-temp {
+  color: @mauve;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#island button.notch-shortcut {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  color: @text;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 0 6px;
+}
+#island button.notch-media { padding-left: 12px; padding-right: 12px; }
+
+#island button.notch-media label,
+#island button.notch-stats label { font-size: 16px; }
+
+#island button.notch-shortcut .system-icon { color: @mauve; }
+
+
+#island-notification-banner {
+  background: @island_notch;
+  border-radius: 27px;
+  color: @text;
+  border: 0;
+  box-shadow: none;
+  padding: 0 12px;
+}
+#island-notification-banner .system-icon { color: @mauve; }
+#island-notification-banner .banner-title { font-size: 13px; font-weight: 700; }
+#island-notification-banner .banner-message { font-size: 12px; color: @sub; }
+
+#island-launcher {
+  color: @text;
+  background: transparent;
+}
+
+#island-launcher entry {
+  background: @island_card;
+  color: @text;
+  border: 1px solid @island_border;
+  border-radius: 10px;
+  box-shadow: none;
+  min-height: 26px;
+  padding: 2px 8px;
+}
+
+#island-launcher entry image.left {
+  -gtk-icon-transform: scale(0.85);
+  padding: 0;
+  margin: 0 5px 0 0;
+}
+
+#island-launcher viewport { background: transparent; }
+
+#island-body #island-launcher button {
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  padding: 4px;
+  font-size: 10px;
+  color: @text;
+}
+
+#island-body #island-launcher button:hover,
+#island-body #island-launcher button.launcher-selected,
+#island-body #island-launcher .launcher-app-tile.launcher-selected button:first-child {
+  background: alpha(@mauve, 0.16);
+}
+
+#island-body #island-launcher button.launcher-star {
+  padding: 0;
+  min-width: 17px;
+  min-height: 17px;
+  font-size: 13px;
+  text-shadow: 0 1px 3px #000;
+}
+
+#island-launcher .launcher-app-tile.launcher-drag-origin {
+  border-radius: 10px;
+  background-color: alpha(@mauve, 0.24);
+}
+#island-launcher .launcher-pin { font-size: 9px; color: alpha(@text, 0.55); }
+#island-launcher .launcher-message { color: @sub; padding: 7px; }
+
+#island-launcher .emoji-glyph {
+  font-family: "Apple Color Emoji", "Noto Color Emoji";
+  font-size: 39px;
+}
+
+#island-launcher .clipboard-preview-box,
+#island-launcher .clipboard-thumb-box {
+  background: @island_card;
+  border: 1px solid @island_border;
+  border-radius: 8px;
+  padding: 4px;
+}
+
+#island-launcher .clipboard-preview {
+  font-size: 9px;
+  color: @text;
+}
+
+#wireless-battery-icon { color: @green; }
+
+#island-motion-surface { background: transparent; }
+#island-motion-surface.morphing {
+  background: @island_notch;
+  border-radius: 20px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
+}
+#island-motion-surface.switching {
+  background-color: @island_notch;
+  border-radius: 24px;
+}
+#island.morphing,
+#island.switching,
+#island.switching #island-body .control-core {
+  background-color: transparent;
+}
+.motion-trail label {
+  text-shadow: -5px 2px 5px alpha(currentColor, 0.42), 5px -2px 5px alpha(currentColor, 0.42);
+}
+.motion-trail image {
+  -gtk-icon-shadow: -5px 2px 5px alpha(currentColor, 0.36), 5px -2px 5px alpha(currentColor, 0.36);
+}
+
+#island-body .tray-item-row {
+  border-radius: 10px;
+  padding: 3px 6px;
+  background: @island_subtle_fill;
+}
+
+#island-body .tray-item-row button {
+  color: @text;
+  background: transparent;
+  border-color: transparent;
+}
+
+#island-body .tray-item-row button:hover { background: @island_hover; }
+#island-body .tray-item-row button:disabled { color: @island_dim; }
+
+/* The layer blur supplies the wallpaper behind these surfaces. */
+#island-window.island-glass #island.floating:not(.control-layout):not(.morphing):not(.switching),
+#island-window.island-glass #island-body .control-core,
+#island-window.island-glass #island-motion-surface.morphing,
+#island-window.island-glass #island-motion-surface.switching,
+#island-window.island-glass #island-notification-banner {
+  background-color: @island_glass;
+}
+#island-window.island-glass #island.switching #island-body .control-core {
+  background-color: transparent;
+}
+
+#island-vault { padding: 5px; }
+#island-vault:drop(active) { background-color: alpha(@mauve, 0.10); border-radius: 14px; }
+#island-vault .vault-empty { color: @sub; font-size: 12px; }
+#island-vault .vault-card {
+  color: @text;
+  background-color: @island_control;
+  border-radius: 12px;
+  font-size: 10px;
+}
+#island-vault .vault-card:hover { background-color: @island_hover; }
+#island-body #island-vault button.vault-remove {
+  padding: 1px;
+  border: 0;
+  background: transparent;
+  opacity: 0.65;
+}
+#island-body #island-vault button.vault-remove:hover { opacity: 1; }

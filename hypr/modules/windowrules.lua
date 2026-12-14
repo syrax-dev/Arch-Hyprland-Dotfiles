@@ -42,7 +42,13 @@ local ws_classes = {
     ["2"] = { "md\\.obsidian\\.Obsidian" },
     ["3"] = { "Postman", "requestly-api-client" },
     ["4"] = { "kitty" },
-    ["5"] = { "antigravity-ide", "code", "codium", "dev\\.zed\\.Zed" },
+    ["5"] = {
+        "(?i)^(code|code-oss|com\\.microsoft\\.vscode)$",
+        "(?i)^(codium|vscodium|com\\.vscodium\\.codium)$",
+        "(?i)^(cursor|co\\.anysphere\\.cursor|grok-build)$",
+        "(?i)^(zed|dev\\.zed\\.zed)$",
+        "(?i)^antigravity-ide$",
+    },
     ["6"] = { "zen", "firefox" },
     ["7"] = { "discord" },
     ["8"] = { "Spotify" },
@@ -72,10 +78,20 @@ hl.window_rule({
     fullscreen = true,
 })
 
--- No blur for certain windows
+-- Keep Transparent mode across Hyprland reloads and logins.
+local config_home = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
+local transparency_enabled = io.open(config_home .. "/hypr/transparency-enabled", "r")
+if transparency_enabled then
+    transparency_enabled:close()
+end
+
 hl.window_rule({
-    match   = { class = "firefox" },
-    no_blur = true,
+    name    = "app-wallpaper-blur",
+    enabled = transparency_enabled ~= nil,
+    match   = { class = ".*" },
+    opacity = "0.77 0.77 0.77",
+    no_blur = false,
+    xray    = true,
 })
 
 -- Idle inhibit
@@ -88,20 +104,12 @@ hl.window_rule({
     idle_inhibit = "fullscreen",
 })
 
--- XWayland apps (force scaling)
-hl.window_rule({
-    match    = { xwayland = true },
-    rounding = 0,
-})
-
 -- Spotify – sane floating size
 hl.window_rule({
     name      = "Spotify",
     match     = { class = "Spotify" },
     size      = "70% 85%",
     center    = true,
-    rounding  = 16,
-    opacity   = 0.75,
 })
 
 -- Suppress maximize events and fix xwayland drags
@@ -109,6 +117,12 @@ hl.window_rule({
     name           = "suppress-maximize-events",
     match          = { class = ".*" },
     suppress_event = "maximize",
+})
+
+hl.window_rule({
+    name        = "no-auto-hdr",
+    match       = { class = ".*" },
+    no_auto_hdr = true,
 })
 
 hl.window_rule({

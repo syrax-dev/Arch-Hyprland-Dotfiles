@@ -1,0 +1,161 @@
+@import "../waybar/colors/active.css";
+
+@define-color accent_color @mauve;
+@define-color accent_fg_color @crust;
+@define-color accent_bg_color @mauve;
+@define-color theme_fg_color @text;
+@define-color theme_text_color @text;
+@define-color theme_bg_color @base;
+@define-color theme_base_color @mantle;
+@define-color theme_selected_bg_color @mauve;
+@define-color theme_selected_fg_color @crust;
+@define-color theme_unfocused_fg_color @sub;
+@define-color theme_unfocused_text_color @text;
+@define-color theme_unfocused_bg_color @mantle;
+@define-color theme_unfocused_base_color @mantle;
+@define-color theme_unfocused_selected_bg_color @surface1;
+@define-color theme_unfocused_selected_fg_color @text;
+@define-color insensitive_bg_color @mantle;
+@define-color insensitive_fg_color alpha(@sub, 0.6);
+@define-color insensitive_base_color @mantle;
+@define-color unfocused_insensitive_color alpha(@sub, 0.6);
+@define-color borders @surface1;
+@define-color unfocused_borders @surface1;
+@define-color placeholder_text_color @sub;
+@define-color content_view_bg @mantle;
+@define-color text_view_bg @mantle;
+@define-color warning_color @peach;
+@define-color error_color @red;
+@define-color success_color @green;
+
+window,
+window.background,
+dialog,
+dialog.background,
+messagedialog {
+    background-color: @base;
+    color: @text;
+}
+
+headerbar,
+.titlebar,
+.csd .titlebar:backdrop {
+    background-image: none;
+    background-color: @crust;
+    color: @text;
+    border-color: @surface1;
+}
+
+.view,
+treeview.view,
+textview,
+textview text,
+scrolledwindow,
+list,
+row {
+    background-color: @mantle;
+    color: @text;
+}
+
+.view:selected,
+.view:selected:focus,
+treeview.view:selected,
+treeview.view:selected:focus,
+row:selected,
+selection,
+textview text selection,
+entry selection,
+label selection {
+    background-color: @mauve;
+    color: @crust;
+}
+
+entry,
+spinbutton,
+combobox button.combo,
+button {
+    background-image: none;
+    background-color: @surface1;
+    color: @text;
+    border-color: @surface1;
+    box-shadow: none;
+}
+
+button:hover {
+    background-color: mix(@surface1, @mauve, 0.25);
+    border-color: @mauve;
+    color: @text;
+}
+
+button:active,
+button:checked {
+    background-color: @mauve;
+    border-color: @mauve;
+    color: @crust;
+}
+
+button.suggested-action {
+    background-color: @mauve;
+    border-color: @mauve;
+    color: @crust;
+}
+
+button.suggested-action:hover {
+    background-color: @lavender;
+    border-color: @lavender;
+    color: @crust;
+}
+
+button.destructive-action {
+    background-color: @red;
+    border-color: @red;
+    color: @crust;
+}
+
+checkbutton,
+radiobutton,
+label {
+    color: @text;
+}
+
+checkbutton check:checked,
+radiobutton radio:checked {
+    background-image: none;
+    background-color: @mauve;
+    border-color: @mauve;
+    color: @crust;
+}
+
+popover,
+popover.background,
+menu,
+.menu,
+.context-menu {
+    background-color: @mantle;
+    color: @text;
+    border-color: @surface1;
+}
+
+menuitem:hover,
+modelbutton:hover,
+popover modelbutton:hover {
+    background-color: alpha(@mauve, 0.22);
+    color: @text;
+}
+
+separator {
+    background-color: @surface1;
+}
+
+scrollbar,
+scrollbar trough {
+    background-color: @mantle;
+}
+
+scrollbar slider {
+    background-color: @surface1;
+}
+
+scrollbar slider:hover {
+    background-color: alpha(@mauve, 0.70);
+}

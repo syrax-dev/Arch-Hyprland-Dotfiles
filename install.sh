@@ -10,8 +10,8 @@
 #   git clone https://github.com/syrax-dev/Arch-Hyprland-Dotfiles.git && cd Arch-Hyprland-Dotfiles
 #   ./install.sh
 #
-#   ./install.sh --full            also install the full pkglist-full.txt (all 164 explicit pkgs)
-#   ./install.sh --no-packages     skip package installation, only link configs
+#   ./install.sh --full            also install the full pkglist-full.txt (optional desktop integrations)
+#   ./install.sh --no-packages     skip package installation, only install configs
 #   ./install.sh --services        enable NetworkManager, Bluetooth, SDDM, reflector, tuned
 #
 set -euo pipefail
@@ -113,24 +113,32 @@ install_packages() {
 # 2. Link configs from the repo into ~/.config
 # ---------------------------------------------------------------------------
 link_configs() {
-    local dirs=(hypr waybar kitty rofi swaync fastfetch gtk-3.0 gtk-4.0 Thunar
-                autostart nwg-look swayosd cava OpenRGB spicetify kate)
-    for d in "${dirs[@]}"; do
-        if [ -d "$REPO_DIR/$d" ]; then
-            mkdir -p "$CONFIG_DIR/$d"
-            rsync -a "$REPO_DIR/$d/" "$CONFIG_DIR/$d/"
-            ok "Linked config: ~/.config/$d"
+    local backup_dir="${XDG_STATE_HOME:-$HOME/.local/state}/arch-hyprland-dotfiles/backups/$(date +%Y%m%d-%H%M%S)-$$"
+    local source destination label
+    while read -r source destination label; do
+        destination="${destination/#@config/$CONFIG_DIR}"
+        destination="${destination/#@local/$HOME/.local}"
+        mkdir -p "$destination"
+        rsync -a --backup --backup-dir="$backup_dir/$label" "$REPO_DIR/$source/" "$destination/"
+    done <<'DIRECTORIES'
+hypr @config/hypr hypr
+waybar @config/waybar waybar
+integrations/rofi @config/rofi rofi
+integrations/bin @local/bin bin
+DIRECTORIES
+
+    local pair
+    for pair in waybar/colors/default.css:waybar/colors/active.css \
+                rofi/colors/default.rasi:rofi/colors/active.rasi \
+                hypr/colors/default-hyprlock.conf:hypr/colors/hyprlock.conf; do
+        source="$CONFIG_DIR/${pair%:*}"
+        destination="$CONFIG_DIR/${pair#*:}"
+        if [ ! -e "$destination" ]; then
+            cp -- "$source" "$destination"
         fi
     done
-    # spotify prefs (restores saved login state) are linked separately so they
-    # can be skipped easily by deleting the line below.
-    [ -d "$REPO_DIR/spotify" ] && rsync -a "$REPO_DIR/spotify/" "$CONFIG_DIR/spotify/"
+    ok "Installed desktop configuration. Replaced files are backed up in $backup_dir."
 
-    # helper scripts referenced by keybinds (toggle-waybar, wallpaper-switcher)
-    mkdir -p "$HOME/.local/bin"
-    for f in "$REPO_DIR"/local/bin/*; do
-        [ -f "$f" ] && install -Dm755 "$f" "$HOME/.local/bin/$(basename "$f")" && ok "Installed helper: ~/.local/bin/$(basename "$f")"
-    done
 }
 
 # ---------------------------------------------------------------------------
@@ -139,9 +147,9 @@ link_configs() {
 init_wallpapers() {
     local wall_dir="$HOME/Pictures/Wallpapers"
     mkdir -p "$wall_dir"
-    if [ -z "$(find "$wall_dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null)" ]; then
+    if [ -z "$(find "$wall_dir" -type f \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null)" ]; then
         warn "Wallpaper directory is empty: $wall_dir"
-        warn "Drop some wallpapers in there — SUPER+W cycles through them."
+        warn "Add images under a palette folder, then use SUPER+W."
     fi
 }
 
@@ -153,7 +161,7 @@ enable_services() {
         "NetworkManager" "bluetooth" "sddm" "reflector.timer" "tuned"
     )
     for s in "${services[@]}"; do
-        if systemctl list-unit-files --type=service 2>/dev/null | grep -q "$s"; then
+        if systemctl cat "$s" >/dev/null 2>&1; then
             sudo systemctl enable --now "$s" 2>/dev/null && ok "Enabled service: $s" || warn "Could not enable: $s"
         fi
     done
@@ -174,7 +182,7 @@ else
     warn "Skipping package installation (--no-packages)."
 fi
 
-info "Linking configs ..."
+info "Installing configs ..."
 link_configs
 
 init_wallpapers
@@ -190,8 +198,8 @@ echo
 echo "Next steps:"
 echo "  1. Start the session:  login to a TTY and run  hyprland"
 echo "     (or select Hyprland in your display manager)"
-echo "  2. Set a wallpaper:     drop images in ~/Pictures/Wallpapers, press SUPER+W"
+echo "  2. Set a wallpaper:     add images in ~/Pictures/Wallpapers/<theme>, press SUPER+W"
 echo
 echo "Manual / optional extras (not installed by this script):"
 echo "  - Dropbox:        install + sign in (autostart runs it)"
-echo "  - Spicetify:      themes are installed via 'spicetify marketplace'"
+echo "  - Spicetify:      enable integrations/spicetify/island-lyrics.js to sync lyrics and the palette"

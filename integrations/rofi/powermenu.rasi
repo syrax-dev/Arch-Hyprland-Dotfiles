@@ -1,0 +1,130 @@
+@import "colors/active.rasi"
+
+/**
+ * Rofi Theme File - Island Powermenu
+ * Rofi Version: 1.7.3
+ **/
+
+/*****----- Configuration -----*****/
+configuration {
+    show-icons:                 false;
+}
+
+/*****----- Global Properties -----*****/
+* {
+    font:                        "Adwaita Sans 12";
+    backdrop:                    rgba(0, 0, 0, 0.42);
+}
+
+/*****----- Main Window -----*****/
+window {
+    transparency:                "real";
+    location:                    center;
+    anchor:                      center;
+    fullscreen:                  true;
+    margin:                      0px;
+    padding:                     0px;
+    border:                      0px;
+    border-radius:               0px;
+    cursor:                      "default";
+    background-color:            @backdrop;
+}
+
+/*****----- Main Box -----*****/
+mainbox {
+    enabled:                     true;
+    spacing:                     22px;
+    margin:                      420px 620px;
+    padding:                     26px;
+    border:                      0px;
+    border-radius:               24px;
+    background-color:            @bg;
+    children:                    [ "inputbar", "listview" ];
+}
+
+/*****----- Inputbar -----*****/
+inputbar {
+    enabled:                     true;
+    spacing:                     0px;
+    margin:                      0px;
+    padding:                     0px;
+    border:                      0px;
+    background-color:            transparent;
+    text-color:                  @fg;
+    children:                    [ "textbox-prompt-colon", "dummy", "prompt" ];
+}
+
+dummy {
+    background-color:            transparent;
+}
+
+textbox-prompt-colon {
+    enabled:                     true;
+    expand:                      false;
+    str:                         "Arch Linux";
+    font:                        "Adwaita Sans Medium 11";
+    padding:                     7px 13px;
+    border:                      0px;
+    border-radius:               12px;
+    background-color:            @surface;
+    text-color:                  @fg-muted;
+}
+
+prompt {
+    enabled:                     true;
+    font:                        "Adwaita Sans Medium 11";
+    padding:                     7px 13px;
+    border:                      0px;
+    border-radius:               12px;
+    background-color:            @surface;
+    text-color:                  @accent;
+}
+
+/*****----- Listview -----*****/
+listview {
+    enabled:                     true;
+    columns:                     5;
+    lines:                       1;
+    cycle:                       true;
+    dynamic:                     true;
+    scrollbar:                   false;
+    layout:                      vertical;
+    reverse:                     false;
+    fixed-height:                true;
+    fixed-columns:               true;
+
+    spacing:                     14px;
+    margin:                      0px;
+    padding:                     0px;
+    border:                      0px;
+    background-color:            transparent;
+    text-color:                  @fg;
+    cursor:                      "default";
+}
+
+/*****----- Elements -----*****/
+element {
+    enabled:                     true;
+    spacing:                     0px;
+    margin:                      0px;
+    padding:                     28px 10px;
+    border:                      0px;
+    border-radius:               16px;
+    background-color:            @surface;
+    text-color:                  @fg-muted;
+    cursor:                      pointer;
+}
+
+element-text {
+    font:                        "JetBrainsMono Nerd Font 26";
+    background-color:            transparent;
+    text-color:                  inherit;
+    cursor:                      inherit;
+    vertical-align:              0.5;
+    horizontal-align:            0.5;
+}
+
+element selected.normal {
+    background-color:            @accent-bg;
+    text-color:                  @fg;
+}

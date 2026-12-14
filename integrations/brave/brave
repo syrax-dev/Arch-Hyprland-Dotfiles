@@ -1,0 +1,15 @@
+#!/bin/bash
+# Apply the current Island palette before Brave claims the profile.
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
+profile_dir="$config_dir/BraveSoftware/Brave-Browser"
+args=("$@")
+for ((index = 0; index < ${#args[@]}; index++)); do
+    case "${args[index]}" in
+        --user-data-dir=*) profile_dir="${args[index]#*=}" ;;
+        --user-data-dir) profile_dir="${args[index+1]:-$profile_dir}" ;;
+    esac
+done
+if [[ -d "$profile_dir" ]]; then
+    python3 "$HOME/.config/waybar/desktop_themes.py" --sync-chromium-profile "$profile_dir"
+fi
+exec /usr/bin/brave "$@"

@@ -1,0 +1,686 @@
+@import "../waybar/colors/active.css";
+
+@define-color theme_fg_color @text;
+@define-color theme_text_color @text;
+@define-color theme_bg_color @base;
+@define-color theme_base_color @base;
+@define-color theme_selected_bg_color @mauve;
+@define-color theme_selected_fg_color @crust;
+@define-color theme_unfocused_fg_color @sub;
+@define-color theme_unfocused_text_color @text;
+@define-color theme_unfocused_bg_color @mantle;
+@define-color theme_unfocused_base_color @base;
+@define-color theme_unfocused_selected_bg_color @surface1;
+@define-color theme_unfocused_selected_fg_color @text;
+@define-color insensitive_bg_color @mantle;
+@define-color insensitive_fg_color alpha(@sub, 0.6);
+@define-color insensitive_base_color @mantle;
+@define-color unfocused_insensitive_color alpha(@sub, 0.6);
+@define-color borders @surface1;
+@define-color unfocused_borders @surface1;
+@define-color placeholder_text_color @sub;
+@define-color content_view_bg @base;
+@define-color text_view_bg @base;
+@define-color warning_color @peach;
+@define-color error_color @red;
+@define-color success_color @green;
+
+.thunar.background {
+    background-color: @mantle;
+    color: @text;
+}
+
+.thunar .titlebar,
+.thunar menubar,
+.thunar toolbar {
+    background-image: none;
+    background-color: @crust;
+    color: @text;
+}
+
+.thunar toolbar entry,
+.thunar entry.search {
+    background-image: none;
+    background-color: @base;
+    color: @text;
+    caret-color: @text;
+}
+
+.thunar toolbar entry selection,
+.thunar entry.search selection {
+    background-color: alpha(@mauve, 0.32);
+    color: @text;
+}
+
+.thunar notebook > stack,
+.thunar .frame.standard-view {
+    background-image: none;
+    background-color: @base;
+}
+
+.thunar .frame.standard-view {
+    margin: 0;
+    border-radius: 0;
+}
+
+.thunar .location-button.path-bar-button:not(:checked),
+.thunar statusbar {
+    background-color: @base;
+    color: @text;
+}
+
+.thunar .view:not(.rubberband),
+.thunar .frame.standard-view .view:not(.rubberband) {
+    background-color: @base;
+    color: @text;
+}
+
+.thunar scrolledwindow.frame.sidebar,
+.thunar .sidebar,
+.thunar .sidebar .view {
+    background-color: @mantle;
+    color: @text;
+}
+
+.thunar .frame.standard-view .view:selected,
+.thunar .frame.standard-view .view *:selected {
+    background-color: @mauve;
+    color: @crust;
+}
+
+.thunar .frame.standard-view .view:selected:backdrop,
+.thunar .frame.standard-view .view *:selected:backdrop {
+    background-color: @surface1;
+    color: @text;
+}
+
+.thunar .sidebar .view:hover,
+.thunar header.top tabs .reorderable-page:hover,
+.thunar .location-button.path-bar-button:not(:checked):hover {
+    background-color: alpha(@text, 0.10);
+}
+
+.thunar .sidebar .view:selected,
+.thunar .sidebar .view:selected:hover,
+.thunar header.top tabs .reorderable-page:checked,
+.thunar .location-button.toggle:checked,
+.thunar .path-bar-button.toggle:checked,
+.thunar button.toggle:checked {
+    color: @mauve;
+}
+
+.thunar .sidebar .view:selected,
+.thunar .sidebar .view:selected:hover,
+.thunar header.top tabs .reorderable-page:checked,
+.thunar .location-button.toggle:checked,
+.thunar .path-bar-button.toggle:checked {
+    background-color: alpha(@mauve, 0.18);
+}
+
+.thunar .rubberband,
+.thunar rubberband,
+.thunar .frame.standard-view .view.rubberband,
+.thunar .frame.standard-view .view rubberband {
+    background-color: transparent;
+    background-image: none;
+    border: 1px solid alpha(@mauve, 0.45);
+}
+
+.thunar .standard-view scrollbar,
+.thunar .standard-view scrollbar trough {
+    background-image: none;
+    background-color: @base;
+}
+
+.thunar .standard-view scrollbar slider {
+    background-image: none;
+    background-color: @surface1;
+}
+
+.thunar .standard-view scrollbar slider:hover {
+    background-color: alpha(@mauve, 0.58);
+}
+
+/* Shared GTK surfaces in Thunar and the desktop file chooser. */
+dialog,
+dialog.background,
+window:not(.thunar):not(.popup),
+messagedialog {
+    background-color: @base;
+    color: @text;
+}
+
+dialog.background.csd decoration,
+window:not(.thunar):not(.popup).background.csd decoration,
+messagedialog.background.csd decoration {
+    background-color: @base;
+    border-color: @surface1;
+}
+
+dialog headerbar,
+dialog .titlebar,
+dialog.csd .titlebar:backdrop,
+window:not(.thunar):not(.popup) headerbar,
+window:not(.thunar):not(.popup) .titlebar,
+window:not(.thunar):not(.popup).csd .titlebar:backdrop,
+messagedialog headerbar {
+    background-image: none;
+    background-color: @crust;
+    color: @text;
+    border-color: @surface1;
+    box-shadow: inset 0 -1px @surface1;
+}
+
+dialog .titlebar + separator,
+window:not(.thunar):not(.popup) .titlebar + separator {
+    background-color: @crust;
+    background-image: none;
+    box-shadow: inset 0 -1px @surface1;
+}
+
+dialog headerbar .title,
+window:not(.thunar):not(.popup) headerbar .title {
+    color: @text;
+}
+
+dialog headerbar .subtitle,
+dialog headerbar .dim-label,
+dialog .dim-label,
+window:not(.thunar):not(.popup) .dim-label {
+    color: @sub;
+}
+
+dialog notebook > header,
+dialog notebook > stack,
+dialog frame > border {
+    background-color: @mantle;
+    border-color: @surface1;
+}
+
+dialog notebook tab {
+    color: @text;
+}
+
+dialog notebook tab:checked {
+    background-color: @surface1;
+    color: @mauve;
+}
+
+dialog button,
+dialog entry,
+dialog spinbutton,
+messagedialog button,
+popover button,
+popover entry,
+combobox button.combo,
+treeview header button,
+notebook > header {
+    background-image: none;
+    background-color: @surface1;
+    border-color: @surface1;
+    color: @text;
+    box-shadow: none;
+}
+
+dialog entry,
+dialog spinbutton,
+popover entry {
+    background-color: @mantle;
+    caret-color: @text;
+}
+
+dialog entry:focus,
+dialog spinbutton:focus,
+popover entry:focus {
+    background-color: @mantle;
+    color: @text;
+    box-shadow: inset 0 0 0 2px @mauve;
+}
+
+dialog entry:disabled,
+dialog spinbutton:disabled,
+popover entry:disabled {
+    background-color: alpha(@mantle, 0.6);
+    color: alpha(@sub, 0.6);
+    box-shadow: none;
+}
+
+dialog entry selection,
+dialog label selection,
+dialog textview text selection,
+popover entry selection {
+    background-color: alpha(@mauve, 0.35);
+    color: @text;
+}
+
+dialog button:hover,
+messagedialog button:hover,
+popover button:hover,
+combobox button.combo:hover,
+treeview header button:hover {
+    background-color: mix(@surface1, @mauve, 0.15);
+    color: @text;
+    box-shadow: none;
+}
+
+dialog button:focus,
+messagedialog button:focus,
+popover button:focus,
+combobox button.combo:focus {
+    box-shadow: 0 0 0 2px alpha(@mauve, 0.35);
+}
+
+dialog button:checked,
+messagedialog button:checked,
+popover button:checked {
+    background-color: alpha(@mauve, 0.25);
+    color: @mauve;
+    box-shadow: none;
+}
+
+dialog button:disabled,
+messagedialog button:disabled,
+popover button:disabled,
+combobox button.combo:disabled {
+    background-color: alpha(@surface1, 0.45);
+    color: alpha(@sub, 0.6);
+    box-shadow: none;
+}
+
+dialog headerbar button:not(.suggested-action):not(.destructive-action),
+window:not(.thunar):not(.popup) headerbar button:not(.suggested-action):not(.destructive-action) {
+    background-color: transparent;
+    border-color: transparent;
+    color: @text;
+    box-shadow: none;
+}
+
+dialog headerbar button:not(.suggested-action):not(.destructive-action):hover,
+window:not(.thunar):not(.popup) headerbar button:not(.suggested-action):not(.destructive-action):hover {
+    background-color: alpha(@text, 0.08);
+    color: @text;
+    box-shadow: none;
+}
+
+dialog headerbar button:not(.suggested-action):not(.destructive-action):active,
+dialog headerbar button:not(.suggested-action):not(.destructive-action):checked,
+window:not(.thunar):not(.popup) headerbar button:not(.suggested-action):not(.destructive-action):active,
+window:not(.thunar):not(.popup) headerbar button:not(.suggested-action):not(.destructive-action):checked {
+    background-color: alpha(@mauve, 0.20);
+    color: @mauve;
+    box-shadow: none;
+}
+
+dialog headerbar button:not(.suggested-action):not(.destructive-action):disabled,
+window:not(.thunar):not(.popup) headerbar button:not(.suggested-action):not(.destructive-action):disabled {
+    background-color: transparent;
+    color: alpha(@sub, 0.6);
+}
+
+check,
+radio,
+switch,
+scale trough,
+progressbar trough {
+    background-image: none;
+    background-color: @surface1;
+    border-color: @surface1;
+}
+
+check:checked,
+radio:checked,
+check:indeterminate,
+switch:checked,
+scale highlight,
+progressbar progress {
+    background-image: none;
+    background-color: @mauve;
+    border-color: @mauve;
+    color: @crust;
+}
+
+switch slider,
+scale slider {
+    background-image: none;
+    background-color: @text;
+    border-color: @surface1;
+}
+switch:checked slider { background-color: @crust; }
+
+dialog scrollbar,
+dialog scrollbar trough,
+popover scrollbar,
+popover scrollbar trough,
+dialog textview,
+dialog textview text {
+    background-image: none;
+    background-color: @base;
+    color: @text;
+}
+
+dialog scrollbar slider,
+popover scrollbar slider,
+infobar {
+    background-image: none;
+    background-color: @surface1;
+    color: @text;
+}
+
+dialog scrollbar slider:hover,
+popover scrollbar slider:hover {
+    background-color: alpha(@mauve, 0.60);
+}
+
+dialog headerbar button.titlebutton.close {
+    background-image: none;
+    background-color: @surface1;
+    color: @text;
+}
+dialog headerbar button.titlebutton.close:hover {
+    background-color: @red;
+    color: @crust;
+}
+
+menubar > menuitem:hover,
+menubar > menuitem:active,
+menu menuitem:hover,
+menu menuitem:active,
+popover modelbutton:hover,
+popover modelbutton:selected {
+    background-color: mix(@mantle, @mauve, 0.20);
+    color: @text;
+}
+
+menu,
+popover.background,
+tooltip.background {
+    background-image: none;
+    background-color: @mantle;
+    color: @text;
+    border-color: @surface1;
+}
+
+menu menuitem,
+popover modelbutton,
+tooltip label {
+    color: @text;
+}
+
+menu menuitem:disabled,
+menu menuitem:disabled label,
+dialog :disabled,
+dialog :disabled label {
+    color: alpha(@sub, 0.6);
+}
+
+menu separator,
+popover separator {
+    background-color: @surface1;
+}
+
+dialog filechooser,
+.csd filechooser,
+dialog filechooser stack.view,
+dialog filechooser stack.view scrolledwindow,
+dialog filechooser stack.view > placesview,
+dialog filechooser stack.view > placesview frame,
+dialog filechooser stack.view > placesview list,
+dialog filechooser stack.view > placesview row,
+dialog filechooser treeview,
+dialog filechooser viewport,
+dialog filechooser textview text {
+    background-color: @base;
+    background-image: none;
+    color: @text;
+    border-color: @surface1;
+}
+
+dialog filechooser treeview.view {
+    border-color: @surface1;
+    border-left-color: alpha(@surface1, 0.7);
+    border-top-color: @surface1;
+}
+
+dialog filechooser .dialog-action-box {
+    border-top: 1px solid @surface1;
+}
+
+dialog filechooser #pathbarbox {
+    background-color: @base;
+    color: @text;
+    border-bottom: 1px solid @surface1;
+}
+
+dialog filechooser #pathbarbox > stack > box > button {
+    background-color: transparent;
+    border-color: transparent;
+    color: @sub;
+    box-shadow: none;
+}
+
+dialog filechooser #pathbarbox > stack > box > button:hover {
+    background-color: alpha(@text, 0.08);
+    color: @text;
+    box-shadow: none;
+}
+
+dialog filechooser #pathbarbox > stack > box > button:checked {
+    background-color: alpha(@mauve, 0.22);
+    color: @mauve;
+    box-shadow: none;
+}
+
+dialog filechooser #pathbarbox .path-bar.linked > button {
+    background-color: @mantle;
+    border-color: transparent;
+    color: @sub;
+    box-shadow: none;
+}
+
+dialog filechooser #pathbarbox .path-bar.linked > button:hover {
+    background-color: mix(@mantle, @mauve, 0.16);
+    color: @text;
+    box-shadow: none;
+}
+
+dialog filechooser #pathbarbox .path-bar.linked > button:checked {
+    background-color: alpha(@mauve, 0.20);
+    color: @mauve;
+    box-shadow: none;
+}
+
+dialog filechooser #pathbarbox .path-bar.linked > button:checked label,
+dialog filechooser #pathbarbox .path-bar.linked > button:checked image {
+    color: @mauve;
+}
+
+dialog filechooser #pathbarbox .path-bar.linked > button.slider-button {
+    background-color: transparent;
+    color: @sub;
+}
+
+dialog filechooser #pathbarbox .path-bar.linked > button.slider-button:hover {
+    background-color: alpha(@text, 0.08);
+    color: @text;
+}
+
+dialog filechooser #pathbarbox .path-bar.linked > button:disabled {
+    background-color: transparent;
+    color: alpha(@sub, 0.45);
+}
+
+dialog filechooser placessidebar,
+.csd filechooser placessidebar,
+dialog filechooser placessidebar > viewport.frame,
+dialog filechooser placessidebar list,
+dialog filechooser actionbar,
+dialog filechooser actionbar > revealer > box {
+    background-color: @mantle;
+    color: @text;
+    border-color: @surface1;
+}
+
+dialog filechooser placessidebar.sidebar:dir(ltr),
+dialog filechooser placessidebar.sidebar.left {
+    border-right: 1px solid @surface1;
+}
+
+dialog filechooser placessidebar.sidebar:dir(rtl),
+dialog filechooser placessidebar.sidebar.right {
+    border-left: 1px solid @surface1;
+}
+
+dialog filechooser placessidebar.sidebar list > separator {
+    background-color: @surface1;
+}
+
+dialog filechooser placessidebar.sidebar row {
+    color: @text;
+}
+
+dialog filechooser placessidebar.sidebar row image.sidebar-icon,
+dialog filechooser stack.view > placesview row image.sidebar-icon {
+    color: @sub;
+}
+
+dialog filechooser placessidebar.sidebar row.sidebar-new-bookmark-row,
+dialog filechooser placessidebar.sidebar row.sidebar-new-bookmark-row image.sidebar-icon {
+    color: @mauve;
+}
+
+dialog filechooser placessidebar.sidebar row button.sidebar-button {
+    background-color: transparent;
+    border-color: transparent;
+    color: @sub;
+    box-shadow: none;
+}
+
+dialog filechooser placessidebar.sidebar row button.sidebar-button:hover {
+    background-color: alpha(@text, 0.10);
+    color: @text;
+    box-shadow: none;
+}
+
+dialog filechooser actionbar {
+    border-top: 1px solid @surface1;
+}
+
+dialog filechooser treeview.view header button {
+    background-color: @mantle;
+    color: @sub;
+    border-color: @surface1;
+    box-shadow: none;
+}
+
+dialog filechooser treeview.view header button:hover {
+    background-color: mix(@mantle, @mauve, 0.15);
+    color: @text;
+    box-shadow: none;
+}
+
+dialog filechooser treeview.view:selected,
+dialog filechooser treeview.view:selected:focus,
+dialog filechooser stack.view > placesview row:selected {
+    background-color: mix(@base, @mauve, 0.25);
+    color: @text;
+}
+
+dialog filechooser placessidebar.sidebar row:selected,
+dialog filechooser placessidebar.sidebar row:selected:hover {
+    background-color: alpha(@mauve, 0.20);
+    color: @mauve;
+}
+
+dialog filechooser placessidebar.sidebar row:selected label.sidebar-label,
+dialog filechooser placessidebar.sidebar row:selected image.sidebar-icon {
+    color: @mauve;
+}
+
+dialog filechooser treeview.view:hover,
+dialog filechooser stack.view > placesview row:hover {
+    background-color: mix(@base, @mauve, 0.12);
+    color: @text;
+}
+
+dialog filechooser placessidebar.sidebar row:hover {
+    background-color: mix(@mantle, @mauve, 0.14);
+    color: @text;
+}
+
+dialog filechooser treeview.view:disabled,
+dialog filechooser treeview.view header button:disabled {
+    color: alpha(@sub, 0.65);
+}
+
+dialog filechooser rubberband,
+dialog rubberband {
+    border: 1px solid @mauve;
+    background-color: alpha(@mauve, 0.20);
+}
+
+dialog button.suggested-action {
+    background-image: none;
+    background-color: @mauve;
+    color: @crust;
+    border-color: @mauve;
+    box-shadow: none;
+}
+
+dialog button.suggested-action label,
+dialog button.suggested-action image {
+    color: @crust;
+}
+
+dialog button.suggested-action:hover {
+    background-color: @lavender;
+    border-color: @lavender;
+    color: @crust;
+    box-shadow: none;
+}
+
+dialog button.suggested-action:active,
+dialog button.suggested-action:checked {
+    background-color: mix(@mauve, @crust, 0.15);
+    border-color: mix(@mauve, @crust, 0.15);
+    color: @crust;
+    box-shadow: none;
+}
+
+dialog button.suggested-action:focus {
+    box-shadow: 0 0 0 2px alpha(@mauve, 0.35);
+}
+
+dialog button.suggested-action:disabled,
+dialog button.suggested-action:disabled label,
+dialog button.suggested-action:disabled image {
+    background-color: @surface1;
+    border-color: @surface1;
+    color: alpha(@sub, 0.65);
+    box-shadow: none;
+}
+
+dialog button.destructive-action {
+    background-image: none;
+    background-color: @red;
+    border-color: @red;
+    color: @crust;
+    box-shadow: none;
+}
+
+dialog button.destructive-action label,
+dialog button.destructive-action image {
+    color: @crust;
+}
+
+dialog filechooser scrollbar,
+dialog filechooser scrollbar trough {
+    background-color: @base;
+}
+
+dialog filechooser scrollbar slider {
+    background-color: @surface1;
+}
+
+dialog filechooser scrollbar slider:hover {
+    background-color: alpha(@mauve, 0.60);
+}

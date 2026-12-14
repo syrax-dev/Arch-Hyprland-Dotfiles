@@ -1,0 +1,17 @@
+{
+    "layer": "bottom",
+    "position": "top",
+    "margin-top": 0,
+    "modules-left": [],
+    "modules-center": [
+        "custom/layout-spacer"
+    ],
+    "modules-right": [],
+    "custom/layout-spacer": {
+        "format": " ",
+        "tooltip": false
+    },
+    "name": "dynamic",
+    "height": 42,
+    "fixed-center": true
+}

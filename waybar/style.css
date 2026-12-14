@@ -1,5 +1,5 @@
 /* Catppuccin Mocha Theme Colors */
-@import "./colors/catppucin.css";
+@import "./colors/active.css";
 
 * {
   border: none;
@@ -65,7 +65,7 @@ window#waybar {
 }
 
 #workspaces button:hover {
-  background-color: rgba(146, 110, 255, 0.85);
+  background-color: alpha(mix(@mauve, @lavender, 0.15), 0.85);
   color: @crust;
   border-radius: 16px;
   min-width: 50px;
@@ -85,9 +85,9 @@ window#waybar {
 }
 
 #workspaces button:not(.active):not(.urgent) {
-  background-color: rgba(139, 92, 246, 0.3);
+  background-color: alpha(@mauve, 0.3);
   /* background-color: rgba(94, 61, 192, 0.95) */
-  color: rgba(94, 61, 192, 0.01);
+  color: alpha(@mauve, 0.01);
   min-width: 25px;
   padding: 0px 6px;
   margin: 0px 3px;
@@ -185,4 +185,40 @@ tooltip {
 tooltip label {
   color: @text;
   padding: 6px;
+}
+
+/* Dynamic layout */
+window#waybar.dynamic {
+  background: transparent;
+  box-shadow: none;
+}
+
+.dynamic #workspaces button:not(.active),
+.dynamic #workspaces button:not(.active):not(.urgent) {
+  min-width: 32px;
+  min-height: 28px;
+  padding: 0;
+  margin: 0 2px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+}
+
+.dynamic #workspaces button.active {
+  min-width: 42px;
+  padding: 0 4px;
+  margin: 0 2px;
+}
+
+#custom-layout-spacer {
+  min-width: 376px;
+}
+
+#custom-power {
+  color: @mauve;
+  background-color: @base;
+  padding: 1px 10px;
+  margin: 2px 14px 0 8px;
+  border-radius: 18px;
+  min-width: 25px;
+  font-size: 16px;
 }

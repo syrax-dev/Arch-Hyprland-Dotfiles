@@ -3,7 +3,13 @@
 local mainMod = "SUPER"
 local terminal = "kitty"
 local fileManager = "thunar"
-local menu = "rofi -show drun"
+local function island_picker(method, flag)
+    return "gdbus call --session --dest io.github.DynamicIsland.Launcher "
+        .. "--object-path /io/github/DynamicIsland/Launcher --method io.github.DynamicIsland.Launcher." .. method
+        .. " >/dev/null 2>&1 || /usr/bin/python "
+        .. string.format("%q", os.getenv("HOME") .. "/.config/waybar/island.py") .. " " .. flag
+end
+local menu = island_picker("Open", "--launcher")
 local browser = "zen-browser"
 
 --------------------------------------------------------------------------------
@@ -30,28 +36,27 @@ hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd(os.getenv("HOME") .. "/Applic
 --------------------------------------------------------------------------------
 -- ROFI
 --------------------------------------------------------------------------------
-hl.bind("CTRL + SHIFT + E", hl.dsp.exec_cmd("rofi -show emoji -modi emoji"))
+hl.bind("CTRL + SHIFT + E", hl.dsp.exec_cmd(island_picker("OpenEmoji", "--emoji")))
 
 --------------------------------------------------------------------------------
--- WAYBAR TOGGLE
+-- LOGOUT
 --------------------------------------------------------------------------------
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/toggle-waybar"))
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/rofi/powermenu.sh --logout"))
 
 --------------------------------------------------------------------------------
 -- WINDOW MANAGEMENT
 --------------------------------------------------------------------------------
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(0))
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen(1))
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + T", hl.dsp.window.pin())
-hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exit())
 
 --------------------------------------------------------------------------------
 -- GROUP MANAGEMENT
 --------------------------------------------------------------------------------
-hl.bind(mainMod .. " + Tab", function() hl.dispatch("changegroupactive", "f") end)
-hl.bind(mainMod .. " + SHIFT + Tab", function() hl.dispatch("changegroupactive", "b") end)
+hl.bind(mainMod .. " + Tab", hl.dsp.group.next())
+hl.bind(mainMod .. " + SHIFT + Tab", hl.dsp.group.prev())
 
 --------------------------------------------------------------------------------
 -- FOCUS MOVEMENT
@@ -64,28 +69,28 @@ hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 --------------------------------------------------------------------------------
 -- MOVE WINDOWS
 --------------------------------------------------------------------------------
-hl.bind(mainMod .. " + SHIFT + left",  function() hl.dispatch("movewindow", "l") end)
-hl.bind(mainMod .. " + SHIFT + right", function() hl.dispatch("movewindow", "r") end)
-hl.bind(mainMod .. " + SHIFT + up",    function() hl.dispatch("movewindow", "u") end)
-hl.bind(mainMod .. " + SHIFT + down",  function() hl.dispatch("movewindow", "d") end)
+hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.move({ direction = "left" }))
+hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" }))
+hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up" }))
+hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }))
 
-hl.bind(mainMod .. " + SHIFT + H", function() hl.dispatch("movewindow", "l") end)
-hl.bind(mainMod .. " + SHIFT + L", function() hl.dispatch("movewindow", "r") end)
-hl.bind(mainMod .. " + SHIFT + K", function() hl.dispatch("movewindow", "u") end)
-hl.bind(mainMod .. " + SHIFT + J", function() hl.dispatch("movewindow", "d") end)
+hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ direction = "left" }))
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.move({ direction = "right" }))
+hl.bind(mainMod .. " + SHIFT + K", hl.dsp.window.move({ direction = "up" }))
+hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.move({ direction = "down" }))
 
 --------------------------------------------------------------------------------
 -- RESIZE WINDOWS
 --------------------------------------------------------------------------------
-hl.bind(mainMod .. " + CTRL + left",  function() hl.dispatch("resizeactive", "-50 0") end)
-hl.bind(mainMod .. " + CTRL + right", function() hl.dispatch("resizeactive", "50 0") end)
-hl.bind(mainMod .. " + CTRL + up",    function() hl.dispatch("resizeactive", "0 -50") end)
-hl.bind(mainMod .. " + CTRL + down",  function() hl.dispatch("resizeactive", "0 50") end)
+hl.bind(mainMod .. " + CTRL + left",  hl.dsp.window.resize({ x = -50, y = 0, relative = true }))
+hl.bind(mainMod .. " + CTRL + right", hl.dsp.window.resize({ x = 50, y = 0, relative = true }))
+hl.bind(mainMod .. " + CTRL + up",    hl.dsp.window.resize({ x = 0, y = -50, relative = true }))
+hl.bind(mainMod .. " + CTRL + down",  hl.dsp.window.resize({ x = 0, y = 50, relative = true }))
 
-hl.bind(mainMod .. " + CTRL + H", function() hl.dispatch("resizeactive", "-50 0") end)
-hl.bind(mainMod .. " + CTRL + L", function() hl.dispatch("resizeactive", "50 0") end)
-hl.bind(mainMod .. " + CTRL + K", function() hl.dispatch("resizeactive", "0 -50") end)
-hl.bind(mainMod .. " + CTRL + J", function() hl.dispatch("resizeactive", "0 50") end)
+hl.bind(mainMod .. " + CTRL + H", hl.dsp.window.resize({ x = -50, y = 0, relative = true }))
+hl.bind(mainMod .. " + CTRL + L", hl.dsp.window.resize({ x = 50, y = 0, relative = true }))
+hl.bind(mainMod .. " + CTRL + K", hl.dsp.window.resize({ x = 0, y = -50, relative = true }))
+hl.bind(mainMod .. " + CTRL + J", hl.dsp.window.resize({ x = 0, y = 50, relative = true }))
 
 --------------------------------------------------------------------------------
 -- WORKSPACES
@@ -94,7 +99,7 @@ for i = 1, 10 do
     local key = i % 10 -- 10 maps to 0
     hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i }))
     hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
-    hl.bind(mainMod .. " + CTRL + " .. key,      function() hl.dispatch("movetoworkspacesilent", tostring(i)) end)
+    hl.bind(mainMod .. " + CTRL + " .. key,      hl.dsp.window.move({ workspace = i, follow = false }))
 end
 
 --------------------------------------------------------------------------------
@@ -106,15 +111,14 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:mag
 --------------------------------------------------------------------------------
 -- WORKSPACE NAVIGATION
 --------------------------------------------------------------------------------
-hl.bind(mainMod .. " + mouse_down",   hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up",     hl.dsp.focus({ workspace = "e-1" }))
+require("modules.island-input")
 hl.bind(mainMod .. " + bracketleft",  hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + bracketright", hl.dsp.focus({ workspace = "e+1" }))
 
 --------------------------------------------------------------------------------
 -- MOUSE
 --------------------------------------------------------------------------------
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 --------------------------------------------------------------------------------
@@ -159,5 +163,5 @@ hl.bind("Num_Lock",  hl.dsp.exec_cmd("swayosd-client --num-lock"), { release = t
 --------------------------------------------------------------------------------
 -- CLIPBOARD & LOCK SCREEN
 --------------------------------------------------------------------------------
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/rofi/clipboard.sh"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(island_picker("OpenClipboard", "--clipboard")))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
