@@ -59,3 +59,7 @@ gcc
 pkgconf
 glib2-devel
 pango
+
+# Default macOS-style icons (WhiteSur is supplied by the AUR)
+whitesur-icon-theme
+gsettings-desktop-schemas

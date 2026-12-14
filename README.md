@@ -17,11 +17,11 @@ Use an existing Arch Linux or compatible Arch-based installation with network ac
 git clone https://github.com/syrax-dev/Arch-Hyprland-Dotfiles.git && cd Arch-Hyprland-Dotfiles && ./install.sh
 ```
 
-The installer uses the official Arch repositories for the default setup. It updates packages with `pacman -Syu`, installs Hyprland, the minimal Island layout, and the supporting desktop apps, then backs up overwritten dotfiles. Log in to Hyprland after installation. The desktop uses each monitor’s preferred mode and the existing GPU drivers.
+The installer uses the official Arch repositories and installs WhiteSur from the AUR as the default macOS-style icon theme. It uses yay or paru and can bootstrap yay on a fresh install. It updates packages with `pacman -Syu`, installs Hyprland, the minimal Island layout, and the supporting desktop apps, then backs up overwritten dotfiles. Log in to Hyprland after installation. The desktop uses each monitor’s preferred mode and the existing GPU drivers.
 
 - `./install.sh --dry-run` shows the destination and selected options.
 - `./install.sh --no-packages` installs the configuration with dependencies you already have.
-- `./install.sh --full` adds the [optional app and appearance packages](pkglist-full.txt) through yay or paru. The installer can bootstrap yay for this option if needed.
+- `./install.sh --full` adds the [optional app and appearance packages](pkglist-full.txt) through yay or paru.
 - `./install.sh --services` also enables NetworkManager, Bluetooth, and the SwayOSD input backend. Use it if those are the services you want to manage networking on this machine.
 - To update an existing checkout, run `git pull --ff-only && ./install.sh`. The installer preserves the active palette and keeps backups under `${XDG_STATE_HOME:-$HOME/.local/state}/arch-hyprland-dotfiles/backups/`.
 
@@ -77,7 +77,7 @@ Package references are available in the Arch Linux listings for the [Waybar runt
 - **Wallpaper picker** — install [`wallpaper-switcher.sh`](integrations/bin/wallpaper-switcher.sh) in `~/.local/bin/`. Put your images in `~/Pictures/Wallpapers/<theme>`. The script supports `awww` and `swww` for transitions.
 - **Spotify lyrics and theme** — the installer copies [`island-lyrics.js`](integrations/spicetify/island-lyrics.js). With Spotify and Spicetify installed, enable it with `spicetify config extensions island-lyrics.js` and run `spicetify apply`. It connects to the Island’s loopback bridge on port `41739`. The generic synchronized lyrics lookup is also available through LRCLIB.
 - **Brave and Zen** — [the Brave wrapper](integrations/brave/brave) belongs in `~/.local/bin/`. Put that directory ahead of `/usr/bin` in your launcher’s path if you use the supplied desktop entry. Brave applies the palette at cold start and Zen loads the profile stylesheet at startup.
-- **Thunar and GTK dialogs** — see [the GTK module and styles](integrations/gtk3/). The installer builds the module with the default packages. `--full` also installs the WhiteSur icon theme.
+- **Thunar and GTK dialogs** — see [the GTK module and styles](integrations/gtk3/). The installer builds the module and activates WhiteSur icons for the Island launcher and GTK apps during the default install. Theme changes tint the WhiteSur folder icons to match the active palette.
 - **App palettes** — [`desktop_themes.py`](waybar/desktop_themes.py) coordinates optional palette updates for editors, Kitty, SwayOSD, KDE, Vencord, Obsidian, and OpenRGB. Configure `OBSIDIAN_SNIPPET` for your vault. OpenRGB needs your own hardware profile. Vencord can load the upstream Catppuccin stylesheet or a local copy at `~/.config/Vencord/themes/IslandBase.theme.css`.
 
 ## Development

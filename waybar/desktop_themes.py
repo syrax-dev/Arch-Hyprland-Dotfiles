@@ -343,11 +343,12 @@ def sync_folder_icons():
     icons = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local/share")) / "icons"
     shared_data = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
     icon_roots = (icons, *(Path(folder) / "icons" for folder in shared_data.split(":") if folder))
-    sources = (root / "WhiteSur-dark/places/scalable" for root in icon_roots)
-    source = next((candidate for candidate in sources if (candidate / "folder.svg").is_file()), None)
-    if source is None:
+    themes = (root / "WhiteSur-dark" for root in icon_roots)
+    base = next((theme for theme in themes if (theme / "index.theme").is_file()), None)
+    if base is None:
         return
 
+    source = base / "places/scalable"
     accent = THEMES[current_theme()]["mauve"]
     theme_name = f"WhiteSur-Dark-{accent}"
     theme_dir = icons / theme_name
@@ -390,6 +391,23 @@ MaxSize=512
 Type=Scalable
 Context=Places
 """)
+
+    from gi.repository import GLib
+
+    for gtk in ("gtk-3.0", "gtk-4.0"):
+        path = COLORS.parent.parent / gtk / "settings.ini"
+        settings = GLib.KeyFile.new()
+        if path.is_file():
+            settings.load_from_file(str(path), GLib.KeyFileFlags.KEEP_COMMENTS | GLib.KeyFileFlags.KEEP_TRANSLATIONS)
+            try:
+                if settings.get_string("Settings", "gtk-icon-theme-name") == theme_name:
+                    continue
+            except GLib.Error:
+                pass
+        settings.set_string("Settings", "gtk-icon-theme-name", theme_name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        contents, _ = settings.to_data()
+        write_theme_file(path, contents)
 
     run(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme", theme_name],
         check=True, timeout=5)

@@ -89,13 +89,17 @@ ensure_aur_helper() {
 }
 
 install_packages() {
-    local -a packages
-    mapfile -t packages < <(awk 'NF && $1 !~ /^#/ {print $1}' "$REPO_DIR/pkglist.txt")
+    local -a packages aur_packages optional
+    mapfile -t packages < <(awk 'NF && $1 !~ /^#/ && $1 != "whitesur-icon-theme" {print $1}' "$REPO_DIR/pkglist.txt")
+    mapfile -t aur_packages < <(awk '$1 == "whitesur-icon-theme" {print $1}' "$REPO_DIR/pkglist.txt")
     sudo pacman -Syu --needed "${packages[@]}"
     if "$FULL"; then
+        mapfile -t optional < <(awk 'NF && $1 !~ /^#/ {print $1}' "$REPO_DIR/pkglist-full.txt")
+        aur_packages+=("${optional[@]}")
+    fi
+    if (( ${#aur_packages[@]} )); then
         ensure_aur_helper
-        mapfile -t packages < <(awk 'NF && $1 !~ /^#/ {print $1}' "$REPO_DIR/pkglist-full.txt")
-        "$AUR_HELPER" -S --needed "${packages[@]}"
+        "$AUR_HELPER" -S --needed "${aur_packages[@]}"
     fi
 }
 
@@ -161,6 +165,20 @@ DIRECTORIES
         mkdir -p "$HOME/.local/share/applications"
         rsync -a --backup --backup-dir="$backup_dir/applications" \
             "$REPO_DIR/integrations/brave/brave-browser.desktop" "$HOME/.local/share/applications/"
+    fi
+    local gtk
+    for gtk in gtk-3.0 gtk-4.0; do
+        if [ -f "$CONFIG_DIR/$gtk/settings.ini" ]; then
+            mkdir -p "$backup_dir/$gtk"
+            cp -p -- "$CONFIG_DIR/$gtk/settings.ini" "$backup_dir/$gtk/"
+        fi
+    done
+    local -a icon_command=(python3 "$CONFIG_DIR/waybar/desktop_themes.py" --sync-folder-icons)
+    if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+        icon_command=(dbus-run-session -- "${icon_command[@]}")
+    fi
+    if ! "${icon_command[@]}"; then
+        warn "Could not activate the WhiteSur icon theme."
     fi
     ok "Installed desktop configuration. Replaced files are backed up in $backup_dir."
 

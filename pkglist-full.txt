@@ -29,5 +29,3 @@ nwg-look
 # Optional appearance packages
 bibata-cursor-theme-bin
 catppuccin-gtk-theme-mocha
-whitesur-icon-theme
-gsettings-desktop-schemas
