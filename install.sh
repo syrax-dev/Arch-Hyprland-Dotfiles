@@ -3,8 +3,7 @@
 # Arch-Hyprland-Dotfiles installer
 # https://github.com/syrax-dev/Arch-Hyprland-Dotfiles
 #
-# Installs packages and links all configs so you get the exact same
-# Hyprland setup as the author's machine.
+# Installs a portable Hyprland and Dynamic Island desktop on Arch Linux.
 #
 # Usage:
 #   git clone https://github.com/syrax-dev/Arch-Hyprland-Dotfiles.git && cd Arch-Hyprland-Dotfiles
@@ -12,16 +11,15 @@
 #
 #   ./install.sh --full            also install the full pkglist-full.txt (optional desktop integrations)
 #   ./install.sh --no-packages     skip package installation, only install configs
-#   ./install.sh --services        enable NetworkManager, Bluetooth, SDDM, reflector, tuned
+#   ./install.sh --services        enable NetworkManager, Bluetooth, and the SwayOSD input backend
+#   ./install.sh --dry-run         show planned work without installing anything
 #
 set -euo pipefail
-
-REPO_URL="https://github.com/syrax-dev/Arch-Hyprland-Dotfiles.git"
-REPO_DIR_CLONE="$HOME/Arch-Hyprland-Dotfiles"
 
 FULL=false
 NO_PACKAGES=false
 ENABLE_SERVICES=false
+DRY_RUN=false
 
 # ---------------------------------------------------------------------------
 # Colored output helpers
@@ -45,28 +43,19 @@ for arg in "$@"; do
         --full)         FULL=true ;;
         --no-packages)  NO_PACKAGES=true ;;
         --services)     ENABLE_SERVICES=true ;;
-        -h|--help)      sed -n '2,18p' "${BASH_SOURCE[0]}" ; exit 0 ;;
+        --dry-run)      DRY_RUN=true ;;
+        -h|--help)      sed -n '2,/^set -euo pipefail/p' "${BASH_SOURCE[0]}" | sed '$d'; exit 0 ;;
         *)              die "Unknown argument: $arg (run ./install.sh --help)" ;;
     esac
-    shift
 done
 
 # ---------------------------------------------------------------------------
-# Locate the repository directory.
-# Works when run from a clone AND when piped in via curl | bash.
+# Locate the checked-out files.
 # ---------------------------------------------------------------------------
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [ -d "$SCRIPT_DIR/hypr" ]; then
-    REPO_DIR="$SCRIPT_DIR"
-else
-    REPO_DIR="$REPO_DIR_CLONE"
-    if [ ! -d "$REPO_DIR/.git" ]; then
-        info "Running without a local repo, cloning to $REPO_DIR ..."
-        git clone "$REPO_URL" "$REPO_DIR"
-    fi
-fi
-
+REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="$HOME/.config"
+[ -f "$REPO_DIR/pkglist.txt" ] && [ -d "$REPO_DIR/waybar" ] ||
+    die "Run install.sh from a complete checkout of the repository."
 
 # ---------------------------------------------------------------------------
 # Preflight checks
@@ -74,7 +63,7 @@ CONFIG_DIR="$HOME/.config"
 [ -n "${SUDO_USER:-}" ] && die "Do not run with sudo. Run as your normal user (you will be prompted for sudo)."
 [ "$(id -u)" -eq 0 ]    && die "Do not run as root. Run as your normal user."
 
-if ! grep -qEi 'ID=arch|ID=manjaro|ID=cachyos|ID=endeavouros' /etc/os-release 2>/dev/null; then
+if ! grep -qE '^ID="?arch"?$|^ID="?((cachyos|endeavouros|manjaro))"?$|^ID_LIKE="?([^"]* )?arch( |"|$)' /etc/os-release 2>/dev/null; then
     die "This installer is written for Arch Linux and Arch-based distros only."
 fi
 
@@ -100,13 +89,14 @@ ensure_aur_helper() {
 }
 
 install_packages() {
-    local list_file="$1"
-    local pkgs
-    pkgs="$(grep -vE '^\s*(#|$)' "$REPO_DIR/$list_file" | tr '\n' ' ')"
-    [ -z "$pkgs" ] && return 0
-    info "Installing packages from $list_file ..."
-    "$AUR_HELPER" -S --needed --noconfirm $pkgs
-    ok "Packages installed."
+    local -a packages
+    mapfile -t packages < <(awk 'NF && $1 !~ /^#/ {print $1}' "$REPO_DIR/pkglist.txt")
+    sudo pacman -Syu --needed "${packages[@]}"
+    if "$FULL"; then
+        ensure_aur_helper
+        mapfile -t packages < <(awk 'NF && $1 !~ /^#/ {print $1}' "$REPO_DIR/pkglist-full.txt")
+        "$AUR_HELPER" -S --needed "${packages[@]}"
+    fi
 }
 
 # ---------------------------------------------------------------------------
@@ -119,24 +109,59 @@ link_configs() {
         destination="${destination/#@config/$CONFIG_DIR}"
         destination="${destination/#@local/$HOME/.local}"
         mkdir -p "$destination"
-        rsync -a --backup --backup-dir="$backup_dir/$label" "$REPO_DIR/$source/" "$destination/"
+        rsync -a --exclude=__pycache__/ --exclude='/colors/active.css' \
+            --exclude='/colors/active.rasi' --exclude='/colors/hyprlock.conf' \
+            --exclude='/hyprtoolkit.conf' --exclude='/local.lua' \
+            --backup --backup-dir="$backup_dir/$label" "$REPO_DIR/$source/" "$destination/"
     done <<'DIRECTORIES'
 hypr @config/hypr hypr
 waybar @config/waybar waybar
 integrations/rofi @config/rofi rofi
+kitty @config/kitty kitty
+swayosd @config/swayosd swayosd
+integrations/spicetify @config/spicetify/Extensions spicetify
 integrations/bin @local/bin bin
 DIRECTORIES
 
     local pair
     for pair in waybar/colors/default.css:waybar/colors/active.css \
                 rofi/colors/default.rasi:rofi/colors/active.rasi \
-                hypr/colors/default-hyprlock.conf:hypr/colors/hyprlock.conf; do
+                hypr/colors/default-hyprlock.conf:hypr/colors/hyprlock.conf \
+                kitty/themes/default.conf:kitty/themes/theme.conf \
+                kitty/default-transparency.conf:kitty/transparency.conf; do
         source="$CONFIG_DIR/${pair%:*}"
         destination="$CONFIG_DIR/${pair#*:}"
         if [ ! -e "$destination" ]; then
             cp -- "$source" "$destination"
         fi
     done
+    if command -v cc >/dev/null && command -v pkg-config >/dev/null &&
+        pkg-config --exists gtk+-3.0 gmodule-2.0; then
+        local module
+        mkdir -p "$HOME/.local/lib" "$CONFIG_DIR/gtk-3.0"
+        module="$(mktemp "$HOME/.local/lib/.thunar-island.XXXXXX")"
+        if cc -shared -fPIC -O2 -o "$module" "$REPO_DIR/integrations/gtk3/thunar-island.c" \
+            $(pkg-config --cflags --libs gtk+-3.0 gmodule-2.0) -lm; then
+            rsync -a --backup --backup-dir="$backup_dir/gtk-3.0" \
+                "$REPO_DIR"/integrations/gtk3/*.css "$CONFIG_DIR/gtk-3.0/"
+            if [ -f "$HOME/.local/lib/thunar-island.so" ]; then
+                mkdir -p "$backup_dir/lib"
+                cp -p -- "$HOME/.local/lib/thunar-island.so" "$backup_dir/lib/"
+            fi
+            chmod 755 "$module"
+            mv -f -- "$module" "$HOME/.local/lib/thunar-island.so"
+        else
+            rm -f -- "$module"
+            warn "GTK palette module could not be built."
+        fi
+    fi
+    if "$FULL" && command -v /usr/bin/brave >/dev/null; then
+        rsync -a --backup --backup-dir="$backup_dir/bin" \
+            "$REPO_DIR/integrations/brave/brave" "$HOME/.local/bin/"
+        mkdir -p "$HOME/.local/share/applications"
+        rsync -a --backup --backup-dir="$backup_dir/applications" \
+            "$REPO_DIR/integrations/brave/brave-browser.desktop" "$HOME/.local/share/applications/"
+    fi
     ok "Installed desktop configuration. Replaced files are backed up in $backup_dir."
 
 }
@@ -158,7 +183,7 @@ init_wallpapers() {
 # ---------------------------------------------------------------------------
 enable_services() {
     local services=(
-        "NetworkManager" "bluetooth" "sddm" "reflector.timer" "tuned"
+        "NetworkManager.service" "bluetooth.service" "swayosd-libinput-backend.service"
     )
     for s in "${services[@]}"; do
         if systemctl cat "$s" >/dev/null 2>&1; then
@@ -174,13 +199,18 @@ echo -e "${C_CYAN}━━━━━━━━━━━━━━━━━━━━�
 echo -e "${C_CYAN}  Arch-Hyprland-Dotfiles installer${C_RESET}"
 echo -e "${C_CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${C_RESET}"
 
-if [ "$NO_PACKAGES" != "true" ]; then
-    ensure_aur_helper
-    install_packages "pkglist.txt"
-    [ "$FULL" = "true" ] && install_packages "pkglist-full.txt"
-else
-    warn "Skipping package installation (--no-packages)."
+if "$DRY_RUN"; then
+    printf 'Configuration destination: %s\nInstall packages: %s\nOptional integrations: %s\nEnable network and Bluetooth services: %s\n' \
+        "$CONFIG_DIR" "$([ "$NO_PACKAGES" = true ] && echo no || echo yes)" "$FULL" "$ENABLE_SERVICES"
+    exit 0
 fi
+
+if "$NO_PACKAGES"; then
+    warn "Skipping package installation (--no-packages)."
+else
+    install_packages
+fi
+command -v rsync >/dev/null || die "Install rsync or run the installer without --no-packages."
 
 info "Installing configs ..."
 link_configs

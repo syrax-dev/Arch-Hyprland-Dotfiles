@@ -341,8 +341,11 @@ def sync_kitty_transparency():
 
 def sync_folder_icons():
     icons = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local/share")) / "icons"
-    source = icons / "WhiteSur-dark/places/scalable"
-    if not (source / "folder.svg").is_file():
+    shared_data = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+    icon_roots = (icons, *(Path(folder) / "icons" for folder in shared_data.split(":") if folder))
+    sources = (root / "WhiteSur-dark/places/scalable" for root in icon_roots)
+    source = next((candidate for candidate in sources if (candidate / "folder.svg").is_file()), None)
+    if source is None:
         return
 
     accent = THEMES[current_theme()]["mauve"]

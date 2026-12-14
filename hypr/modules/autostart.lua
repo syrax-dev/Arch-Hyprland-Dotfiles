@@ -29,7 +29,6 @@ local autostart_commands = {
     "kdeconnectd",
     "kdeconnect-indicator",
     "swayosd-server",
-    "pkexec swayosd-libinput-backend",
 
 
     -- OmniRoute
@@ -38,6 +37,10 @@ local autostart_commands = {
 
 hl.on("hyprland.start", function()
     for _, cmd in ipairs(autostart_commands) do
-        hl.exec_cmd(cmd)
+        local executable = cmd:match("^%S+")
+        local found = os.execute("command -v " .. string.format("%q", executable) .. " >/dev/null 2>&1")
+        if found == true or found == 0 then
+            hl.exec_cmd(cmd)
+        end
     end
 end)

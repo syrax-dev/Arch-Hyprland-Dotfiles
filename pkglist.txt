@@ -54,5 +54,8 @@ kitty
 thunar
 thunar-volman
 tumbler
-bibata-cursor-theme-bin
-catppuccin-gtk-theme-mocha
+firefox
+gcc
+pkgconf
+glib2-devel
+pango

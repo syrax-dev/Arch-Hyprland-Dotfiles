@@ -7,24 +7,34 @@ if not string.find(current_path, local_bin, 1, true) then
     hl.env("PATH", local_bin .. ":" .. current_path)
 end
 
--- Nvidia
-hl.env("LIBVA_DRIVER_NAME", "nvidia")
-hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
-hl.env("NVD_BACKEND", "direct")
-hl.env("GBM_BACKEND", "nvidia-drm")
-hl.env("__GL_GSYNC_ALLOWED", "1")
-hl.env("__GL_VRR_ALLOWED", "1")
-hl.env("WLR_NO_HARDWARE_CURSORS", "1")
-
 -- Wayland
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
--- GTK Theme
-hl.env("GTK_THEME", "catppuccin-mocha-mauve-standard+default")
-hl.env("GTK3_MODULES", os.getenv("HOME") .. "/.local/lib/thunar-island.so")
-hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
+-- Use the optional theme and palette module when installed.
+local function exists(path)
+    local file = io.open(path, "r")
+    if not file then return false end
+    file:close()
+    return true
+end
+
+local theme = "catppuccin-mocha-mauve-standard+default"
+if exists("/usr/share/themes/" .. theme .. "/gtk-3.0/gtk.css") then
+    hl.env("GTK_THEME", theme)
+else
+    hl.env("GTK_THEME", "Adwaita:dark")
+end
+
+local gtk_module = os.getenv("HOME") .. "/.local/lib/thunar-island.so"
+if exists(gtk_module) then
+    hl.env("GTK3_MODULES", gtk_module)
+end
+local cursor = "/usr/share/icons/Bibata-Modern-Ice/index.theme"
+if exists(cursor) then
+    hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
+end
 
 -- Qt
 hl.env("QT_QPA_PLATFORM", "wayland")

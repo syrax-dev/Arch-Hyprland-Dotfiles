@@ -28,9 +28,6 @@ hl.config({
     xwayland = {
         force_zero_scaling           = true,
     },
-    cursor = {
-        no_hardware_cursors          = true,
-    },
     render = {
         direct_scanout               = false, -- disabled - causes random blinking on Nvidia
         cm_auto_hdr                  = false, -- disable auto HDR on fullscreen (prevents screen blanking modeset)

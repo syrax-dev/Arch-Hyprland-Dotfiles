@@ -51,3 +51,10 @@ __pycache__/
 
 /spotify/
 /hypr/colors/hyprlock.conf
+
+# Per-device overrides and generated desktop files
+/hypr/local.lua
+/hypr/profile.png
+/hypr/hyprtoolkit.conf
+/kitty/themes/theme.conf
+/kitty/transparency.conf

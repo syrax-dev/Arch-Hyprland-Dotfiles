@@ -12,7 +12,6 @@ omniroute
 # Preferred browsers and application shortcuts
 zen-browser-bin
 brave-bin
-firefox
 discord
 obsidian
 postman-bin
@@ -27,8 +26,8 @@ obs-studio
 openrgb
 nwg-look
 
-# Native Waybar and GTK modules
-gcc
-pkgconf
-glib2-devel
-pango
+# Optional appearance packages
+bibata-cursor-theme-bin
+catppuccin-gtk-theme-mocha
+whitesur-icon-theme
+gsettings-desktop-schemas

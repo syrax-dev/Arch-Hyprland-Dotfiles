@@ -10,7 +10,7 @@ local function island_picker(method, flag)
         .. string.format("%q", os.getenv("HOME") .. "/.config/waybar/island.py") .. " " .. flag
 end
 local menu = island_picker("Open", "--launcher")
-local browser = "zen-browser"
+local browser = "sh -c 'command -v zen-browser >/dev/null && exec zen-browser; exec firefox'"
 
 --------------------------------------------------------------------------------
 -- APPLICATIONS
@@ -157,7 +157,7 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness lo
 --------------------------------------------------------------------------------
 -- LOCK KEY OSD
 --------------------------------------------------------------------------------
-hl.bind("Caps_Lock", hl.dsp.exec_cmd("sh -c 'sleep 0.1 && swayosd-client --caps-lock-led input5::capslock'"), { release = true })
+hl.bind("Caps_Lock", hl.dsp.exec_cmd("sh -c 'sleep 0.1 && swayosd-client --caps-lock'"), { release = true })
 hl.bind("Num_Lock",  hl.dsp.exec_cmd("swayosd-client --num-lock"), { release = true })
 
 --------------------------------------------------------------------------------

@@ -9,19 +9,25 @@ A configurable Arch Linux desktop built around Hyprland, Waybar, and a GTK 3 Dyn
 - **Themes and transparency** — named palettes drive Waybar and the Island. App transparency and Island transparency have separate controls. Optional integrations extend the palette to other desktop apps.
 - **Desktop essentials** — Hyprland workspace rules and shortcuts, a minimal Waybar spacer with an optional classic layout, Rofi menus, Kitty, SwayOSD, and related app configuration.
 
-## Install on Arch Linux
+## Install on another device
 
-Use a Hyprland release that supports the Lua configuration in [`hypr/`](hypr/). Review the [installer](install.sh), the [core package list](pkglist.txt), and your existing configuration before running the following commands. The installer copies the modern Hyprland, Waybar, and Rofi configuration and backs up files it replaces. Other app configuration directories in the repo can be applied individually. Use yay or paru to install packages.
+Use an existing Arch Linux or compatible Arch-based installation with network access, Git, and a user account that can run `sudo`. Run this from a terminal as your regular user.
 
 ```sh
-git clone https://github.com/syrax-dev/Arch-Hyprland-Dotfiles.git
-cd Arch-Hyprland-Dotfiles
-./install.sh
+git clone https://github.com/syrax-dev/Arch-Hyprland-Dotfiles.git && cd Arch-Hyprland-Dotfiles && ./install.sh
 ```
 
-- `--no-packages` applies the configuration with your existing packages.
-- `--full` adds the optional desktop integrations in [`pkglist-full.txt`](pkglist-full.txt).
-- `--services` enables system services used by the broader desktop setup. Review the installer before enabling it.
+The installer uses the official Arch repositories for the default setup. It updates packages with `pacman -Syu`, installs Hyprland, the minimal Island layout, and the supporting desktop apps, then backs up overwritten dotfiles. Log in to Hyprland after installation. The desktop uses each monitor’s preferred mode and the existing GPU drivers.
+
+- `./install.sh --dry-run` shows the destination and selected options.
+- `./install.sh --no-packages` installs the configuration with dependencies you already have.
+- `./install.sh --full` adds the [optional app and appearance packages](pkglist-full.txt) through yay or paru. The installer can bootstrap yay for this option if needed.
+- `./install.sh --services` also enables NetworkManager, Bluetooth, and the SwayOSD input backend. Use it if those are the services you want to manage networking on this machine.
+- To update an existing checkout, run `git pull --ff-only && ./install.sh`. The installer preserves the active palette and keeps backups under `${XDG_STATE_HOME:-$HOME/.local/state}/arch-hyprland-dotfiles/backups/`.
+
+Put device-specific Hyprland settings in `~/.config/hypr/local.lua`. Hyprland loads this after the shared defaults, and the installer preserves the file on updates. Keep GPU driver settings, a custom display layout, and other machine-specific overrides there.
+
+The repository includes the Island UI, desktop palettes, launcher and vault, notification service, Hyprland configuration, Rofi menus, Kitty and SwayOSD styling, and integration code for app theming. Sign in to your apps locally and supply any wallpapers, hardware profiles, or app-specific presets you want to use.
 
 The Island can also be installed on its own in an existing Hyprland session. The following commands assume `~/.config` and preserve existing files. If you already use Waybar, review and merge the supplied files before launching.
 
@@ -32,12 +38,12 @@ cp -n waybar/colors/default.css ~/.config/waybar/colors/active.css
 ~/.config/waybar/launch.sh --dynamic
 ```
 
-## Required apps and packages
+## Basic apps and packages
 
-Start with a working Hyprland session. The packages below cover the Island and both Waybar layouts on Arch. The full dotfiles installer uses the [core package list](pkglist.txt) for the desktop and adds [optional integrations](pkglist-full.txt) with `--full`. Choose the kernel, GPU drivers, and bootloader for your own system.
+Start with a working Hyprland session. The command below covers the Island itself. The one-command desktop installer also installs the basic apps and services listed by feature below. The full dotfiles installer uses the [core package list](pkglist.txt) for the desktop and adds [optional integrations](pkglist-full.txt) with `--full`. Choose the kernel, GPU drivers, and bootloader for your own system.
 
 ```sh
-sudo pacman -S --needed hyprland waybar python python-gobject python-cairo \
+sudo pacman -Syu --needed hyprland waybar python python-gobject python-cairo \
   gtk3 gtk-layer-shell libsoup3 libdbusmenu-gtk3 libnotify \
   playerctl iproute2 ttf-jetbrains-mono-nerd
 ```
@@ -45,12 +51,13 @@ sudo pacman -S --needed hyprland waybar python python-gobject python-cairo \
 - **Window and UI runtime** — `hyprland` provides the Wayland compositor, `waybar` runs the bar, and `gtk3` plus `gtk-layer-shell` provide the Island window. `python-gobject` exposes GTK and GLib to Python, while `python-cairo` handles custom drawing. The Island imports `libsoup3` and `libdbusmenu-gtk3` on startup for its OBS client and tray.
 - **Bar and desktop tools** — `playerctl` connects to MPRIS media players, `iproute2` supplies `ip` for network-speed reporting, and `libnotify` supplies `notify-send` for Island alerts. `ttf-jetbrains-mono-nerd` supplies the bar’s icon glyphs.
 
-### Packages by feature
+### Basic desktop features
 
-- **Sound and microphone** — `pipewire`, `wireplumber`, `pipewire-pulse`, and `libpulse`. The UI calls `wpctl` for volume and mute and `pactl` for device selection. Install `pavucontrol` for the Waybar mixer shortcut. Install `easyeffects` if you use the audio preset page, which reads your local presets.
+- **Sound and microphone** — `pipewire`, `wireplumber`, `pipewire-pulse`, `libpulse`, and `pavucontrol`. This setup uses PipeWire’s PulseAudio-compatible server. `libpulse` supplies `pactl` for device selection, `wireplumber` supplies `wpctl` for volume and mute, and `pavucontrol` opens the graphical mixer. Install `easyeffects` if you use the audio preset page, which reads your local presets.
 - **Wi-Fi and Bluetooth** — `networkmanager` provides `nmcli`. `bluez` and `bluez-utils` provide the Bluetooth service and `bluetoothctl`. Start the corresponding system services for the pages you use.
 - **Launcher, clipboard, and file opening** — `wl-clipboard` provides clipboard access for the emoji and clipboard pickers. `cliphist` provides local clipboard history and needs a session watcher to populate it. `xdg-utils` supplies `xdg-open` for opening the wallpaper directory in your file manager.
-- **Power menu, lock screen, and volume overlay** — install `rofi` for the power and transparency menus, `hyprlock` for the lock action, and `swayosd` for the optional volume and brightness overlay.
+- **Menus, session, and overlays** — `rofi` handles the power and transparency menus, `hyprlock` locks the screen, `hypridle` handles idle actions, and `swayosd` shows volume and brightness changes. `xdg-desktop-portal-hyprland` provides the Hyprland screen-sharing portal.
+- **Everyday apps and screenshots** — `kitty` is the terminal, `thunar` is the file manager, and `firefox` is the browser fallback when Zen is absent. `grim` and `slurp` handle screenshots.
 - **Wallpaper transitions** — the helper supports Arch’s `awww` package and existing `swww` installations.
 - **App integrations** — install only the apps you plan to connect. OBS controls require `obs-studio` with its local WebSocket server enabled. Spotify integration requires the Spotify desktop app and Spicetify. Discord themes require a Vencord-enabled client. Install Thunar, Brave, Zen, OpenRGB, or the supported editors separately if you use their optional theme integrations.
 - **Native modules** — install `gcc`, `pkgconf`, and `glib2-devel` for the optional GTK and Waybar modules. The build uses the GTK 3 and Pango headers supplied by `gtk3` and `pango`.
@@ -68,9 +75,9 @@ Package references are available in the Arch Linux listings for the [Waybar runt
 
 - **Rofi menus** — merge [`integrations/rofi/`](integrations/rofi/) into `~/.config/rofi/`. Copy its `colors/default.rasi` to `colors/active.rasi` for the starting palette. The power menu expects the Hyprland decorations module to return the `power-menu-backdrop` rule.
 - **Wallpaper picker** — install [`wallpaper-switcher.sh`](integrations/bin/wallpaper-switcher.sh) in `~/.local/bin/`. Put your images in `~/Pictures/Wallpapers/<theme>`. The script supports `awww` and `swww` for transitions.
-- **Spotify lyrics and theme** — install and enable [`island-lyrics.js`](integrations/spicetify/island-lyrics.js) as a Spicetify extension. It connects to the Island’s loopback bridge on port `41739`. The generic synchronized lyrics lookup is also available through LRCLIB.
+- **Spotify lyrics and theme** — the installer copies [`island-lyrics.js`](integrations/spicetify/island-lyrics.js). With Spotify and Spicetify installed, enable it with `spicetify config extensions island-lyrics.js` and run `spicetify apply`. It connects to the Island’s loopback bridge on port `41739`. The generic synchronized lyrics lookup is also available through LRCLIB.
 - **Brave and Zen** — [the Brave wrapper](integrations/brave/brave) belongs in `~/.local/bin/`. Put that directory ahead of `/usr/bin` in your launcher’s path if you use the supplied desktop entry. Brave applies the palette at cold start and Zen loads the profile stylesheet at startup.
-- **Thunar and GTK dialogs** — see [the GTK module and styles](integrations/gtk3/). Install the CSS in `~/.config/gtk-3.0/`, build the module with GTK 3 and GModule development files, and set `GTK3_MODULES` to its installed path. WhiteSur Dark is a separate icon theme.
+- **Thunar and GTK dialogs** — see [the GTK module and styles](integrations/gtk3/). The installer builds the module with the default packages. `--full` also installs the WhiteSur icon theme.
 - **App palettes** — [`desktop_themes.py`](waybar/desktop_themes.py) coordinates optional palette updates for editors, Kitty, SwayOSD, KDE, Vencord, Obsidian, and OpenRGB. Configure `OBSIDIAN_SNIPPET` for your vault. OpenRGB needs your own hardware profile. Vencord can load the upstream Catppuccin stylesheet or a local copy at `~/.config/Vencord/themes/IslandBase.theme.css`.
 
 ## Development
