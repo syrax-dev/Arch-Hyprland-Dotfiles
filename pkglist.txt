@@ -24,6 +24,7 @@ libdbusmenu-gtk3
 libsoup3
 libnotify
 rofi
+rofi-emoji
 swayosd
 iproute2
 ttf-jetbrains-mono-nerd

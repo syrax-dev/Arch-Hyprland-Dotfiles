@@ -9,14 +9,15 @@
 #   git clone https://github.com/syrax-dev/Arch-Hyprland-Dotfiles.git && cd Arch-Hyprland-Dotfiles
 #   ./install.sh
 #
-#   ./install.sh --full            also install the full pkglist-full.txt (optional desktop integrations)
+#   ./install.sh --full            install the complete desktop profile (the default)
+#   ./install.sh --core-only       install only the core desktop packages
 #   ./install.sh --no-packages     skip package installation, only install configs
 #   ./install.sh --services        enable NetworkManager, Bluetooth, and the SwayOSD input backend
 #   ./install.sh --dry-run         show planned work without installing anything
 #
 set -euo pipefail
 
-FULL=false
+FULL=true
 NO_PACKAGES=false
 ENABLE_SERVICES=false
 DRY_RUN=false
@@ -41,6 +42,7 @@ die()   { echo -e "${C_RED}[x]${C_RESET} $*" >&2; exit 1; }
 for arg in "$@"; do
     case "$arg" in
         --full)         FULL=true ;;
+        --core-only)    FULL=false ;;
         --no-packages)  NO_PACKAGES=true ;;
         --services)     ENABLE_SERVICES=true ;;
         --dry-run)      DRY_RUN=true ;;
@@ -89,13 +91,13 @@ ensure_aur_helper() {
 }
 
 install_packages() {
-    local -a packages aur_packages optional
+    local -a packages aur_packages desktop_packages
     mapfile -t packages < <(awk 'NF && $1 !~ /^#/ && $1 != "whitesur-icon-theme" {print $1}' "$REPO_DIR/pkglist.txt")
     mapfile -t aur_packages < <(awk '$1 == "whitesur-icon-theme" {print $1}' "$REPO_DIR/pkglist.txt")
     sudo pacman -Syu --needed "${packages[@]}"
     if "$FULL"; then
-        mapfile -t optional < <(awk 'NF && $1 !~ /^#/ {print $1}' "$REPO_DIR/pkglist-full.txt")
-        aur_packages+=("${optional[@]}")
+        mapfile -t desktop_packages < <(awk 'NF && $1 !~ /^#/ {print $1}' "$REPO_DIR/pkglist-full.txt")
+        aur_packages+=("${desktop_packages[@]}")
     fi
     if (( ${#aur_packages[@]} )); then
         ensure_aur_helper
@@ -124,6 +126,7 @@ integrations/rofi @config/rofi rofi
 kitty @config/kitty kitty
 swayosd @config/swayosd swayosd
 integrations/spicetify @config/spicetify/Extensions spicetify
+integrations/fontconfig @config/fontconfig/conf.d fontconfig
 integrations/bin @local/bin bin
 DIRECTORIES
 
@@ -159,6 +162,18 @@ DIRECTORIES
             warn "GTK palette module could not be built."
         fi
     fi
+    local state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/waybar"
+    mkdir -p "$state_dir"
+    if [ ! -e "$state_dir/launcher-pins" ]; then
+        cp -- "$REPO_DIR/waybar/default-launcher-pins" "$state_dir/launcher-pins"
+    fi
+
+    if "$FULL"; then
+        local preset_dir="${XDG_DATA_HOME:-$HOME/.local/share}/easyeffects/output"
+        mkdir -p "$preset_dir"
+        rsync -a --ignore-existing "$REPO_DIR/integrations/easyeffects/" "$preset_dir/"
+    fi
+
     if "$FULL" && command -v /usr/bin/brave >/dev/null; then
         rsync -a --backup --backup-dir="$backup_dir/bin" \
             "$REPO_DIR/integrations/brave/brave" "$HOME/.local/bin/"
@@ -218,7 +233,7 @@ echo -e "${C_CYAN}  Arch-Hyprland-Dotfiles installer${C_RESET}"
 echo -e "${C_CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${C_RESET}"
 
 if "$DRY_RUN"; then
-    printf 'Configuration destination: %s\nInstall packages: %s\nOptional integrations: %s\nEnable network and Bluetooth services: %s\n' \
+    printf 'Configuration destination: %s\nInstall packages: %s\nFull desktop profile: %s\nEnable network and Bluetooth services: %s\n' \
         "$CONFIG_DIR" "$([ "$NO_PACKAGES" = true ] && echo no || echo yes)" "$FULL" "$ENABLE_SERVICES"
     exit 0
 fi
@@ -248,6 +263,6 @@ echo "  1. Start the session:  login to a TTY and run  hyprland"
 echo "     (or select Hyprland in your display manager)"
 echo "  2. Set a wallpaper:     add images in ~/Pictures/Wallpapers/<theme>, press SUPER+W"
 echo
-echo "Manual / optional extras (not installed by this script):"
-echo "  - Dropbox:        install + sign in (autostart runs it)"
-echo "  - Spicetify:      enable integrations/spicetify/island-lyrics.js to sync lyrics and the palette"
+echo "Finish account and app setup after signing in:"
+echo "  - Sign in to Spotify, Dropbox, Discord, and your browsers as needed."
+echo "  - See the README for the first-run Spicetify, Discord, and OBS setup."

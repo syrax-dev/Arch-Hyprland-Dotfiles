@@ -1,4 +1,4 @@
-# Optional desktop integrations. The installer adds these with --full.
+# Apps and appearance packages installed by the default desktop profile.
 # Hardware drivers, boot tools, and unrelated workstation apps are local choices.
 
 # Session options and companion services
@@ -17,15 +17,19 @@ obsidian
 postman-bin
 vscodium-bin
 visual-studio-code-bin
+antigravity
 
 # Media, recording, and desktop integrations
 spotify
 spicetify-cli
 easyeffects
+calf
+lsp-plugins-lv2
 obs-studio
 openrgb
 nwg-look
 
-# Optional appearance packages
+# Desktop appearance packages
 bibata-cursor-theme-bin
 catppuccin-gtk-theme-mocha
+ttf-apple-emoji
