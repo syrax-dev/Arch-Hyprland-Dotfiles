@@ -13,6 +13,15 @@ OPENRGB_DIR = Path.home() / ".config/OpenRGB"
 PROFILES_DIR = OPENRGB_DIR / "profiles"
 OPENRGB_JSON = OPENRGB_DIR / "OpenRGB.json"
 CONFIG_JSON = OPENRGB_DIR / "Configuration.json"
+LIGHT_COLORS = {
+    "Crimson": "FF0000",
+    "Nord": "00FFFF",
+    "Kanagawa Wave": "0000FF",
+    "Gruvbox": "FFFF00",
+    "Everforest": "00FF00",
+    "Monochrome": "FFFFFF",
+    "Syrax": "5900FF",
+}
 TEMPLATE_CANDIDATES = (
     PROFILES_DIR / "Syrax.json",
     PROFILES_DIR / "Everforest.json",
@@ -78,7 +87,8 @@ def ensure_theme_profiles(themes):
     written = []
     for name, palette in themes.items():
         profile_path = PROFILES_DIR / f"{name}.json"
-        profile_data = _build_profile_data(template, palette["mauve"], profile_name=name)
+        color = LIGHT_COLORS.get(name, palette["mauve"])
+        profile_data = _build_profile_data(template, color, profile_name=name)
         contents = json.dumps(profile_data, indent=4, ensure_ascii=False)
         existing = profile_path.read_text(encoding="utf-8") if profile_path.is_file() else None
         if existing != contents:
@@ -209,7 +219,8 @@ def apply_openrgb_profile(theme_name, themes):
         return
 
     if theme_name in themes:
-        _sync_openrgb_configs(theme_name, themes[theme_name]["mauve"])
+        color = LIGHT_COLORS.get(theme_name, themes[theme_name]["mauve"])
+        _sync_openrgb_configs(theme_name, color)
 
     expected_controllers = 1
     try:
